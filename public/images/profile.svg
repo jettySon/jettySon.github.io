@@ -19,4 +19,29 @@
   <path fill="#b54b52" d="M42 41h5v1H42zM42 42h2v1H42z"/>
   <path fill="#ffbbd9" d="M59 52h3v1H59zM59 53h9v1H59zM60 54h7v1H60zM61 55h5v1H61zM62 56h3v1H62zM63 57h1v1H63z"/>
   <path fill="#6651a3" d="M44 64h31v1H44z"/>
+  <style>
+    .blink, .tap { opacity: 0 }
+    @media (prefers-reduced-motion: no-preference) {
+      .blink { animation: blink 6.4s step-end -3s infinite }
+      .tap { animation: tap 13s step-end -5s infinite }
+      @keyframes blink {
+        0%, 100% { opacity: 0 }
+        98% { opacity: 1 }
+      }
+      @keyframes tap {
+        0%, 96.8%, 99%, 100% { opacity: 0 }
+        96%, 98.2% { opacity: 1 }
+      }
+    }
+  </style>
+  <g class="blink">
+  <path fill="#ffe568" d="M53 28h3v1H53zM52 29h5v1H52zM33 30h3v1H33zM51 30h7v2H51zM32 31h5v1H32zM31 32h7v2H31zM53 32h3v1H53zM33 34h3v1H33zM51 34h1v1H51zM57 34h1v1H57zM52 35h5v1H52zM31 36h1v1H31zM37 36h1v1H37zM53 36h3v1H53zM32 37h5v1H32zM33 38h3v1H33z"/>
+  <path fill="#231933" d="M55 33h1v1H55zM53 34h3v1H53zM35 35h1v1H35zM33 36h3v1H33z"/>
+  </g>
+  <g class="tap">
+  <path fill="#362044" d="M22 47h3v1H22zM21 48h1v1H21zM38 61h3v1H38zM27 62h1v1H27zM37 62h1v1H37zM28 63h2v1H28zM34 63h3v1H34zM30 64h5v1H30z"/>
+  <path fill="#ffe568" d="M25 47h4v1H25zM30 48h2v1H30zM23 49h4v1H23zM31 49h2v1H31zM21 50h2v1H21zM32 50h3v1H32zM34 51h3v1H34zM36 52h2v1H36zM33 57h3v1H33zM37 57h1v1H37zM21 58h2v1H21zM36 58h2v1H36zM23 59h6v1H23zM36 59h1v1H36zM29 60h7v1H29zM30 61h4v1H30z"/>
+  <path fill="#ffbc42" d="M23 48h6v1H23zM21 49h2v1H21zM30 50h2v1H30zM31 51h2v1H31zM32 52h3v1H32zM34 53h3v1H34zM36 54h2v1H36zM37 55h1v1H37zM38 58h1v2H38zM21 59h1v1H21zM33 59h1v1H33zM22 60h4v1H22zM37 60h1v1H37zM26 61h3v1H26zM34 61h4v1H34zM32 62h5v1H32zM30 63h4v1H30z"/>
+  <path fill="#fff29c" d="M23 50h4v1H23zM21 52h2v1H21zM39 57h1v1H39z"/>
+  </g>
 </svg>

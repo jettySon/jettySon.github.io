@@ -23,4 +23,34 @@
   <path fill="#ffb68a" d="M58 39h1v2H58zM55 40h1v1H55zM27 41h1v2H27zM30 41h1v2H30zM33 42h1v1H33zM61 43h1v1H61zM26 47h3v1H26zM30 48h2v1H30zM31 49h2v1H31zM32 50h3v1H32zM34 51h3v1H34zM36 52h2v1H36zM37 53h7v1H37zM38 54h6v1H38zM38 55h1v2H38zM33 57h3v1H33zM37 57h2v1H37zM36 58h2v1H36zM26 59h3v1H26zM34 59h4v1H34zM26 60h11v1H26zM29 61h5v1H29z"/>
   <path fill="#b54b52" d="M42 41h5v1H42zM42 42h2v1H42z"/>
   <path fill="#323271" d="M44 64h31v1H44z"/>
+  <style>
+    .blink, .tap { opacity: 0 }
+    @media (prefers-reduced-motion: no-preference) {
+      .blink { animation: blink 6.4s step-end -3s infinite }
+      .tap { animation: tap 13s step-end -5s infinite }
+      @keyframes blink {
+        0%, 100% { opacity: 0 }
+        98% { opacity: 1 }
+      }
+      @keyframes tap {
+        0%, 96.8%, 99%, 100% { opacity: 0 }
+        96%, 98.2% { opacity: 1 }
+      }
+    }
+  </style>
+  <g class="blink">
+  <path fill="#ffc361" d="M53 28h3v1H53zM52 29h5v1H52zM33 30h3v1H33zM51 30h7v1H51zM32 31h5v1H32zM31 32h7v2H31zM33 34h3v1H33zM31 36h1v1H31zM37 36h1v1H37zM32 37h5v1H32zM33 38h3v1H33z"/>
+  <path fill="#ffdb94" d="M51 31h4v1H51zM53 32h1v1H53zM51 34h1v1H51z"/>
+  <path fill="#fbe7b8" d="M55 31h3v1H55zM54 32h2v1H54zM57 34h1v1H57zM52 35h5v1H52zM53 36h3v1H53z"/>
+  <path fill="#231933" d="M55 33h1v1H55zM53 34h3v1H53zM35 35h1v1H35zM33 36h3v1H33z"/>
+  </g>
+  <g class="tap">
+  <path fill="#28193e" d="M22 47h3v1H22zM21 48h1v1H21zM38 61h3v1H38zM27 62h1v1H27zM37 62h1v1H37zM28 63h2v1H28zM34 63h3v1H34zM30 64h5v1H30z"/>
+  <path fill="#ffc361" d="M25 47h3v1H25zM23 49h3v1H23zM21 50h2v1H21zM21 58h2v1H21zM23 59h3v1H23z"/>
+  <path fill="#ffdb94" d="M28 47h1v1H28zM30 48h2v1H30zM26 49h1v1H26zM31 49h2v1H31zM32 50h3v1H32zM34 51h1v1H34zM26 59h1v1H26z"/>
+  <path fill="#d98860" d="M23 48h3v1H23zM21 49h2v1H21zM21 59h1v1H21zM22 60h4v1H22z"/>
+  <path fill="#ffb68a" d="M26 48h3v1H26zM30 50h2v1H30zM31 51h2v1H31zM32 52h3v1H32zM34 53h3v1H34zM36 54h2v1H36zM37 55h1v1H37zM38 58h1v2H38zM33 59h1v1H33zM37 60h1v1H37zM26 61h3v1H26zM34 61h4v1H34zM32 62h5v1H32zM30 63h4v1H30z"/>
+  <path fill="#ffdf89" d="M23 50h4v1H23zM21 52h2v1H21zM39 57h1v1H39z"/>
+  <path fill="#fbe7b8" d="M35 51h2v1H35zM36 52h2v1H36zM33 57h3v1H33zM37 57h1v1H37zM36 58h2v1H36zM27 59h2v1H27zM36 59h1v1H36zM29 60h7v1H29zM30 61h4v1H30z"/>
+  </g>
 </svg>
