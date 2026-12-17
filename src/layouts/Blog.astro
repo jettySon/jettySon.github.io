@@ -31,11 +31,9 @@ const {title,active='',description='손혜림의 기술 블로그. 예약 시스
   <aside>
     <div class="sidebar-menu">
       <button class="studio" type="button" data-theme-switch aria-label="테마 전환">
-        <img class="day" src={url('images/studio-day.webp')} width="768" height="576" alt="" />
-        <img class="night" src={url('images/studio-night.webp')} width="768" height="576" alt="" />
-        <span class="spark" aria-hidden="true"></span>
+        <img src={url('images/profile.svg')} width="144" height="128" alt="" />
       </button>
-      <a class="brand" href={url()}><img src={url('images/chick.svg')} width="36" height="36" alt="" /><span>Hyerim Son<small>Full-stack Developer</small></span></a>
+      <a class="brand" href={url()}><img src={url('images/profile.svg')} width="36" height="32" alt="" /><span>Hyerim Son<small>Full-stack Developer</small></span></a>
       <nav aria-label="주 메뉴">
         {navigation.map(([path, label, icon]) => <a href={url(path)} aria-current={active === path ? 'page' : undefined}><PixelIcon name={icon}/><span>{label}</span></a>)}
       </nav>
