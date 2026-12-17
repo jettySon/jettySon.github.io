@@ -7,16 +7,16 @@ import { projects } from '../lib/projects'
 <Blog title="프로젝트" active="projects/">
   <List mode="projects">
     <div class="projects">
-      {projects.map(({ name, preview, primaryLink, summary, links }) => (
+      {projects.map(({ name, preparing, preview, primaryLink, summary, links }) => (
         <section class="project">
           <a class="preview" href={primaryLink.href} aria-label={name + ' ' + primaryLink.label}>
             <img src={preview} width="860" height="516" alt="" />
           </a>
           <div class="description">
-            <h2>{name}</h2>
+            <h2>{name}{preparing && <span class="project-status">준비 중</span>}</h2>
             <p>{summary}</p>
             <div class="actions">
-              <a class="launch" href={primaryLink.href}>
+              <a class="launch" class:list={{ demo: preparing }} href={primaryLink.href}>
                 {primaryLink.label}
                 <span aria-hidden="true">{primaryLink.href.startsWith('https:') ? '↗' : '→'}</span>
               </a>
@@ -53,7 +53,7 @@ import { projects } from '../lib/projects'
   .preview img {width: 100%; height: auto; aspect-ratio: 5/3; object-fit: cover; transition: transform .25s}
   .preview:hover img {transform: scale(1.04)}
   .description {display: flex; flex-direction: column; flex: 1; padding: clamp(14px, 1.4vw, 22px)}
-  .project h2 {font-size: 1.3rem}
+  .project h2 {display: flex; align-items: center; gap: 10px; font-size: 1.3rem}
   .project p {margin: 8px 0 20px; color: var(--body); line-height: 1.6; font-size: .96rem}
   .actions {
     display: flex;
@@ -74,6 +74,7 @@ import { projects } from '../lib/projects'
     min-height: 42px;
     border-radius: 9px;
   }
+  .launch.demo {background: var(--rail); color: var(--purple)}
   .launch:hover {filter: brightness(1.12)}
   details {position: relative}
   summary {cursor: pointer; color: var(--body); padding: 12px 0}
@@ -93,7 +94,7 @@ import { projects } from '../lib/projects'
   .repositories :global(ul) {display: block; margin: 0}
   .repositories :global(a) {display: block; padding: 11px 12px; border-radius: 7px}
   .repositories :global(a:hover) {background: var(--rail)}
-  @media (min-width: 601px) and (max-width: 1050px) {
+  @media (min-width: 601px) and (max-width: 1080px) {
     .projects {grid-template-columns: 1fr}
     .project {flex-direction: row}
     .preview {width: 39%; border-radius: 15px 0 0 15px}

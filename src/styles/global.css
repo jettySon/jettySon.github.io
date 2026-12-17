@@ -123,6 +123,19 @@ article img{max-width:100%}
 #sky span{position:relative}
 
 /* 작업실과 메뉴 */
+.project-status {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #fff0c9;
+  color: #754707;
+  font-size: .75rem;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+[data-theme=dark] .project-status {background: #473620; color: #ffda87}
 .sidebar-menu {display: contents}
 aside {
   --pixel-ink: #40335e;

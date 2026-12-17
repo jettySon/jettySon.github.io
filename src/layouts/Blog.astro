@@ -40,11 +40,13 @@ const {title,active='',description='손혜림의 기술 블로그. 예약 시스
       </nav>
       <details class="project-shortcuts">
         <summary>프로젝트 바로가기</summary>
-        {projects.map(({ shortcut, icon, primaryLink }) => (
-          <a href={primaryLink.href}>
+        {projects.map(({ shortcut, preparing, icon, primaryLink }) => (
+          <a href={primaryLink.href} title={primaryLink.label}>
             <img src={icon} alt="" width="22" height="22" />
             {shortcut}
-            <span aria-hidden="true">{primaryLink.href.startsWith('https:') ? '↗' : '→'}</span>
+            {preparing
+              ? <span class="project-status">준비 중</span>
+              : <span class="external" aria-hidden="true">↗</span>}
           </a>
         ))}
       </details>
@@ -123,7 +125,8 @@ const {title,active='',description='손혜림의 기술 블로그. 예약 시스
     font-weight: 550;
   }
   .project-shortcuts img {object-fit: cover; border-radius: 6px}
-  .project-shortcuts span {margin-left: auto; color: var(--muted)}
+  .project-shortcuts span {margin-left: auto}
+  .external {color: var(--muted)}
   .project-shortcuts a:hover {color: var(--purple)}
   @media (max-width: 850px) {
     .project-shortcuts {margin: 0; padding: 0}
