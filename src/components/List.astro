@@ -1,6 +1,7 @@
 ---
 import { getPosts, coverUrl, postUrl, url } from '../lib/posts'
 import Meta from './Meta.astro'
+import PostViews from './PostViews.astro'
 interface Props { mode?: 'all' | 'projects' | 'saved' }
 const { mode = 'all' } = Astro.props
 const title = {all:'전체 글', projects:'프로젝트',saved:'저장한 글'}[mode]
@@ -24,7 +25,8 @@ const tabs = ['전체', '개발 경험', '인터랙션', '프로젝트', '회고
       data-body={mode==='all' ? post.body : undefined} hidden={mode==='saved'}>
       <div class="text">
         <div class="category">{post.data.category}</div>
-        <h2>{post.data.title}</h2><p>{post.data.summary}</p><Meta post={post} />
+        <h2>{post.data.title}</h2><p>{post.data.summary}</p>
+        <Meta post={post}>{mode === 'all' && <PostViews postId={post.id} />}</Meta>
       </div>
       <div class="art">
         <img src={coverUrl(post)} width="885" height="440" alt="" loading={i<3?'eager':'lazy'}/>
@@ -43,7 +45,11 @@ const tabs = ['전체', '개발 경험', '인터랙션', '프로젝트', '회고
   import { readSaved } from '../lib/saved'
   import { matches } from '../lib/filter.mjs'
   const list = document.querySelector<HTMLElement>('#list')!
-  const rows = list.querySelectorAll<HTMLElement>('.row')
+  const rows = Array.from(list.querySelectorAll<HTMLElement>('.row'), row => {
+    const content = row.querySelector('.text')?.cloneNode(true) as HTMLElement | undefined
+    content?.querySelector('[data-post-views]')?.remove()
+    return { row, searchText: `${content?.textContent ?? ''} ${row.dataset.body ?? ''}` }
+  })
   const tabs = document.querySelectorAll<HTMLButtonElement>('.tabs button')
   const input = document.querySelector<HTMLInputElement>('#q')
   const panel = document.querySelector<HTMLElement>('#search-panel')
@@ -52,9 +58,9 @@ const tabs = ['전체', '개발 경험', '인터랙션', '프로젝트', '회고
   function update(){
     const saved = readSaved()
     let total = 0
-    for(const row of rows) {
+    for(const { row, searchText } of rows) {
       row.hidden = (list.dataset.mode==='saved' && !saved.has(row.dataset.id!)) ||
-        !matches(row.dataset.category, category, row.textContent+' '+row.dataset.body, input?.value || '')
+        !matches(row.dataset.category, category, searchText, input?.value || '')
       if (!row.hidden) total++
     }
     document.getElementById('count')!.textContent = String(total)

@@ -4,6 +4,7 @@ import PixelIcon from '../components/PixelIcon.astro'
 import Icon from '../components/Icon.astro'
 import VisitorCounts from '../components/VisitorCounts.astro'
 import { url } from '../lib/posts'
+import { projects } from '../lib/projects'
 const navigation = [
   ['', '전체 글', 'doc'], ['projects/', '프로젝트', 'code'],
   ['lab/', '실험실', 'flask'], ['about/', '소개', 'person'], ['saved/', '저장한 글', 'mark']
@@ -36,6 +37,12 @@ const {title,active='',description='손혜림의 기술 블로그. 예약 시스
     <nav aria-label="주 메뉴">
       {navigation.map(([path, label, icon]) => <a href={url(path)} aria-current={active === path ? 'page' : undefined}><PixelIcon name={icon}/><span>{label}</span></a>)}
     </nav>
+    <section class="project-shortcuts" aria-labelledby="project-shortcuts-title">
+      <h2 id="project-shortcuts-title">프로젝트 바로가기</h2>
+      <ul>
+        {projects.map(({ name, primaryLink }) => <li><a class="link" href={primaryLink.href}>{name}</a></li>)}
+      </ul>
+    </section>
     <VisitorCounts />
   </aside>
   <div class="shell">
@@ -67,3 +74,29 @@ const {title,active='',description='손혜림의 기술 블로그. 예약 시스
   </script>
 </body>
 </html>
+
+<style>
+  .project-shortcuts {
+    margin-top: 14px;
+    padding: 11px 0 0;
+    border-top: 1px solid var(--rule);
+  }
+  .project-shortcuts h2 {
+    color: var(--muted);
+    font-size: .8125rem;
+    letter-spacing: inherit;
+  }
+  .project-shortcuts ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px 10px;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: .875rem;
+  }
+  .project-shortcuts a {display: inline-block; padding: 4px 0}
+  @media (max-width: 850px) {
+    .project-shortcuts {margin-top: 0; padding: 8px 0}
+  }
+</style>
