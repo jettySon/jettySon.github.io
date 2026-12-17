@@ -22,25 +22,8 @@ i,svg,img{display:block}
 ::selection{background:#d9ccff;color:#1c1537}
 .skip{position:fixed;top:-100px;left:1rem;z-index:10;padding:12px;background:var(--bg)}
 .skip:focus{top:8px}
-aside{position:fixed;inset:0 auto 0 0;width:var(--side);background:var(--rail);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:clamp(24px,5vh,64px) 1.25vw 28px;overflow:auto}
-.studio{width:86%;position:relative;align-self:center;flex:none;isolation:isolate}
-.studio img{width:100%;height:auto;mask-image:radial-gradient(ellipse 71% 69%,black 65%,transparent 99%)}
-.studio .day{mix-blend-mode:multiply}
-.studio .night,[data-theme=dark] .studio .day{display:none}
-[data-theme=dark] .studio .night{display:block}
-.spark{position:absolute;top:26%;left:82%;width:5%;aspect-ratio:1;background:#fff9ab;clip-path:polygon(34% 0,66% 0,66% 34%,100% 34%,100% 66%,66% 66%,66% 100%,34% 100%,34% 66%,0 66%,0 34%,34% 34%);animation:glint 2.7s steps(4) infinite}
-@keyframes glint{0%,100%{transform:scale(.4);opacity:0}55%{transform:scale(1.6);opacity:1}}
-.studio:hover .spark{animation-duration:.7s}
-.brand{margin:12px 1.35vw 0;font-size:clamp(1.75rem,2.45vw,2.4rem);line-height:1.2;font-weight:780;letter-spacing:-.045em;font-family:system-ui,sans-serif}
-.brand img{display:none}
-.brand small{display:block;font-size:clamp(1rem,1.35vw,1.35rem);letter-spacing:-.025em;font-weight:430;color:var(--body);margin-top:.45rem}
-nav{margin-top:clamp(34px,6.2vh,72px);display:flex;flex-direction:column;gap:8px;flex:1}
-nav a{display:flex;align-items:center;gap:1.1rem;padding:0 1.42vw;min-height:clamp(48px,3.9vw,60px);font-size:clamp(1.08rem,1.39vw,1.4rem);font-weight:620;border-radius:10px}
-nav a:last-child{margin-top:auto;color:var(--body);font-size:1rem}
-nav a[aria-current],nav a:last-child[aria-current]{color:var(--purple);background:var(--selected);font-weight:730}
-nav svg,.icon svg{width:1.38em;height:1.38em}
-nav a:last-child svg{width:21px;height:21px}
-nav a:hover,.icon:hover,.tabs button:hover,.row:hover h2,.more a:hover{color:var(--purple)}
+.icon svg{width:1.38em;height:1.38em}
+.icon:hover,.tabs button:hover,.row:hover h2,.more a:hover{color:var(--purple)}
 .shell{margin-left:var(--side);padding:clamp(34px,4.8vh,64px) var(--gap) 64px;max-width:1310px;position:relative}
 @media(min-width:1920px){.shell{margin-left:calc((100vw + var(--side) - 1310px)/2)}}
 main:focus{outline:none}
@@ -98,31 +81,15 @@ article p{color:var(--body);font-size:1.125rem;letter-spacing:-.02em;line-height
   .row{grid-template-columns:minmax(0,1fr) 34%;gap:20px}
   .text .meta{margin-top:14px}
   .category{margin-bottom:8px}
-  .brand{font-size:1.65rem}
 }
 @media(max-width:850px){
   :root{--gap:5vw}
-  aside{position:relative;width:100%;padding:22px var(--gap) 0;overflow:visible;border:0;border-bottom:1px solid var(--line)}
-  .studio{display:none}
-  .brand{margin:0;font-size:1.5rem;display:flex;gap:10px;align-items:center;width:fit-content}
-  .brand img{display:block}
-  .brand small{display:none}
-  nav{flex-direction:row;margin-top:20px;gap:4vw;justify-content:flex-start}
-  nav a,nav a:last-child{font-size:1rem;min-height:42px;padding:0 0 12px;white-space:nowrap;border-radius:0;gap:6px}
-  nav a[aria-current],nav a:last-child[aria-current]{background:none}
-  nav a:last-child{margin-left:auto}
-  nav svg,nav a:last-child svg{width:19px;height:19px}
   .shell{position:static;padding-top:30px;margin:0}
   .tools{top:18px;gap:4px}
   .row{grid-template-columns:minmax(0,1fr) 35%}
   h1,.crumb{padding-right:0}
 }
 @media(max-width:600px){
-  nav{justify-content:space-between;gap:6px}
-  nav i{display:none}
-  nav a,nav a:last-child{font-size:clamp(.86rem,3.8vw,1rem);margin-left:0}
-  .brand{font-size:1.3rem;gap:6px}
-  .brand img{width:31px;height:31px}
   .tools{top:15px}
   .icon{font-size:1.05rem}
   .shell{padding-top:24px}
@@ -154,3 +121,156 @@ article img{max-width:100%}
 #sky{position:relative;overflow:hidden;background-color:#252465}
 #sky canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #sky span{position:relative}
+
+/* 작업실과 메뉴 */
+aside {
+  --pixel-ink: #40335e;
+  --rule: color-mix(in srgb, var(--purple) 13%, transparent);
+  --inset: clamp(14px, 1.4vw, 22px);
+  position: fixed;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  width: var(--side);
+  padding: clamp(20px, 3.6vh, 40px) var(--inset) 24px;
+  overflow-y: auto;
+  background: linear-gradient(180deg, var(--rail), color-mix(in srgb, var(--rail) 62%, var(--bg)));
+  border-right: 1px solid var(--rule);
+}
+.studio {
+  position: relative;
+  width: 100%;
+  max-width: min(300px, 36vh);
+  flex: none;
+  align-self: center;
+  border: 3px solid var(--bg);
+  border-radius: 16px;
+  background: var(--selected);
+  box-shadow: 0 0 0 1px var(--rule), 0 4px 0 var(--rule);
+}
+.studio img {width: 100%; height: auto; border-radius: 13px}
+.studio .night, [data-theme=dark] .studio .day, .brand img {display: none}
+[data-theme=dark] .studio .night {display: block}
+.spark {
+  position: absolute;
+  top: 47%;
+  left: 84%;
+  width: 4%;
+  aspect-ratio: 1;
+  background: #fffce2;
+  clip-path: polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%);
+  animation: glint 3.2s steps(5) infinite;
+}
+@keyframes glint {
+  0%, 70%, 100% {transform: scale(.5); opacity: .25}
+  85% {transform: scale(1.7); opacity: 1}
+}
+.studio:is(:hover,:focus-visible) .spark {animation-duration: 1.2s}
+.brand {
+  align-self: center;
+  text-align: center;
+  margin-top: clamp(19px, 2.8vh, 30px);
+  font: 730 clamp(1.375rem, 1.86vw, 1.75rem)/1.25 system-ui, sans-serif;
+  letter-spacing: -.043em;
+}
+.brand small {
+  display: block;
+  margin-top: 5px;
+  font-size: clamp(.875rem, 1.06vw, 1rem);
+  font-weight: 450;
+  color: var(--muted);
+  letter-spacing: -.015em;
+}
+aside nav {
+  margin-top: clamp(20px, 3.6vh, 38px);
+  padding-top: clamp(14px, 2.5vh, 24px);
+  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  gap: 6px;
+}
+aside nav a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 clamp(14px, 1.4vw, 20px);
+  min-height: clamp(44px, 5.6vh, 50px);
+  font-size: clamp(1rem, 1.18vw, 1.125rem);
+  font-weight: 550;
+  color: var(--body);
+  border-radius: 10px;
+  transition: color .16s, background .16s;
+}
+aside nav svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  transition: transform .16s steps(2);
+}
+[data-theme=dark] aside nav svg {filter: drop-shadow(0 0 1px #ece5ff99)}
+aside nav a:last-child {margin-top: auto}
+aside nav a:is(:hover,:focus-visible) {background: var(--bg); color: var(--purple)}
+aside nav a:is(:hover,:focus-visible) svg {transform: translateY(-2px)}
+aside nav a[aria-current] {
+  background: var(--selected);
+  color: var(--purple);
+  font-weight: 700;
+}
+aside nav a[aria-current]::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  background: currentColor;
+  clip-path: polygon(25% 0,75% 0,75% 25%,100% 25%,100% 75%,75% 75%,75% 100%,25% 100%,25% 75%,0 75%,0 25%,25% 25%);
+}
+@media (min-width: 851px) and (max-height: 680px) {
+  aside {padding-block: 14px}
+  .studio {max-width: 26vh}
+  .brand {margin-top: 12px}
+  aside nav {margin-top: 16px; padding-top: 12px; gap: 3px}
+}
+@media (max-width: 850px) {
+  aside {
+    position: relative;
+    width: 100%;
+    padding: 20px var(--gap) 0;
+    border: none;
+    border-bottom: 1px solid var(--rule);
+    overflow: visible;
+  }
+  .studio, .brand small, aside nav a[aria-current]::after {display: none}
+  .brand {
+    align-self: flex-start;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: clamp(1.17rem, 4vw, 1.45rem);
+  }
+  .brand img {display: block; width: 32px; height: 32px}
+  aside nav {
+    flex-direction: row;
+    gap: 4px;
+    border: none;
+    margin-top: 14px;
+    padding: 0;
+  }
+  aside nav a {
+    padding: 0;
+    flex: 1;
+    justify-content: center;
+    gap: 7px;
+    font-size: 1rem;
+    min-height: 48px;
+    border-radius: 0;
+    white-space: nowrap;
+  }
+  aside nav a[aria-current] {background: transparent; box-shadow: inset 0 -3px var(--purple)}
+}
+@media (max-width: 600px) {
+  aside nav {gap: 0; margin-inline: -2vw}
+  aside nav a {flex-direction: column; gap: 4px; min-height: 64px; padding-bottom: 6px; font-size: .875rem}
+  aside nav svg {width: 20px; height: 20px}
+}

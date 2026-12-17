@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css'
+import PixelIcon from '../components/PixelIcon.astro'
 import Icon from '../components/Icon.astro'
 import { url } from '../lib/posts'
 const navigation = [
@@ -26,13 +27,13 @@ const {title,active='',description='손혜림의 기술 블로그. 예약 시스
   <a class="skip" href="#content">본문으로 이동</a>
   <aside>
     <button class="studio" type="button" data-theme-switch aria-label="테마 전환">
-      <img class="day" src={url('images/day.webp')} width="820" height="610" alt="" />
-      <img class="night" src={url('images/night.webp')} width="820" height="610" alt="" />
+      <img class="day" src={url('images/studio-day.webp')} width="768" height="576" alt="" />
+      <img class="night" src={url('images/studio-night.webp')} width="768" height="576" alt="" />
       <span class="spark" aria-hidden="true"></span>
     </button>
     <a class="brand" href={url()}><img src={url('images/chick.svg')} width="36" height="36" alt="" /><span>Hyerim Son<small>Full-stack Developer</small></span></a>
     <nav aria-label="주 메뉴">
-      {navigation.map(([path, label, icon]) => <a href={url(path)} aria-current={active === path ? 'page' : undefined}><Icon name={icon}/>{label}</a>)}
+      {navigation.map(([path, label, icon]) => <a href={url(path)} aria-current={active === path ? 'page' : undefined}><PixelIcon name={icon}/><span>{label}</span></a>)}
     </nav>
   </aside>
   <div class="shell">
