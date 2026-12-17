@@ -1,0 +1,77 @@
+---
+import { getPosts, coverUrl, postUrl, url } from '../lib/posts'
+import Meta from './Meta.astro'
+interface Props { mode?: 'all' | 'projects' | 'saved' }
+const { mode = 'all' } = Astro.props
+const title = {all:'전체 글', projects:'프로젝트',saved:'저장한 글'}[mode]
+const items = (await getPosts()).filter(p => mode !== 'projects' || p.data.category === '프로젝트')
+const tabs = ['전체', '개발 경험', '인터랙션', '프로젝트', '회고']
+---
+<h1>{title} <span id="count" aria-live="polite">{mode === 'saved' ? '' : items.length}</span></h1>
+{mode==='all' && <>
+  <div id="search-panel" hidden><input type="search" id="q" aria-label="검색어" placeholder="제목, 본문, 카테고리 검색" autocomplete="off" /></div>
+  <div class="tabs" role="group" aria-label="카테고리">
+    {tabs.map((tab,i) => <button aria-pressed={i===0}>{tab}</button>)}
+  </div>
+</>}
+<div id="list" data-mode={mode}>
+  {items.map((post,i) => (
+    <a class="row" href={postUrl(post)} data-id={post.id} data-category={post.data.category}
+      data-body={mode==='all' ? post.body : undefined} hidden={mode==='saved'}>
+      <div class="text">
+        <div class="category">{post.data.category}</div>
+        <h2>{post.data.title}</h2><p>{post.data.summary}</p><Meta post={post} />
+      </div>
+      <div class="art">
+        <img src={coverUrl(post)} width="885" height="440" alt="" loading={i<3?'eager':'lazy'}/>
+      </div>
+    </a>
+  ))}
+  <div class="empty" hidden={items.length>0}>
+    {mode==='saved' ? '글을 읽다가 북마크를 누르면 여기에 모아 볼 수 있어요.' : '조건에 맞는 글이 없어요.'}
+    <a class="link" href={url()}>전체 글 보기</a>
+  </div>
+</div>
+<script>
+  import { readSaved } from '../lib/saved'
+  import { matches } from '../lib/filter.mjs'
+  const list = document.querySelector<HTMLElement>('#list')!
+  const rows = list.querySelectorAll<HTMLElement>('.row')
+  const tabs = document.querySelectorAll<HTMLButtonElement>('.tabs button')
+  const input = document.querySelector<HTMLInputElement>('#q')
+  const panel = document.querySelector<HTMLElement>('#search-panel')
+  const search = document.querySelector<HTMLAnchorElement>('#toggle-search')!
+  let category = '전체'
+  function update(){
+    const saved = readSaved()
+    let total = 0
+    for(const row of rows) {
+      row.hidden = (list.dataset.mode==='saved' && !saved.has(row.dataset.id!)) ||
+        !matches(row.dataset.category, category, row.textContent+' '+row.dataset.body, input?.value || '')
+      if (!row.hidden) total++
+    }
+    document.getElementById('count')!.textContent = String(total)
+    document.querySelector<HTMLElement>('.empty')!.hidden = total > 0
+  }
+  for (const tab of tabs) tab.onclick = () => {
+    category = tab.textContent!.trim()
+    for(const other of tabs) other.setAttribute('aria-pressed',String(tab===other))
+    update()
+  }
+  if (panel && input) {
+    const show = (open: boolean) => {
+      panel.hidden = !open
+      search.setAttribute('aria-expanded',String(open))
+      search.setAttribute('aria-label',open ? '검색 닫기' : '글 검색')
+      if(open) input.focus()
+      else { input.value=''; update(); search.focus() }
+    }
+    if(new URLSearchParams(location.search).has('search')) show(true)
+    search.onclick = event => {event.preventDefault();show(panel.hidden)}
+    input.oninput = update
+    document.addEventListener('keydown',event => {if(event.key==='Escape'&&!panel.hidden) show(false)})
+  }
+  window.addEventListener('pageshow',update)
+  window.addEventListener('storage',update)
+  update()
+</script>

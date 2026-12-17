@@ -1,0 +1,5 @@
+---
+import { icons } from '../lib/icons'
+interface Props { name: keyof typeof icons }
+---
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" set:html={icons[Astro.props.name]} />
