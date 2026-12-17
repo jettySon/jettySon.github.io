@@ -67,7 +67,7 @@ article h1{padding-right:0;font-size:clamp(1.95rem,2.9vw,2.8rem)}
 .action{display:flex;align-items:center;gap:6px;font-size:1rem;border-radius:8px;padding:10px 14px;font-weight:630;color:var(--purple);background:var(--rail)}
 .action svg{width:18px;height:18px}
 .action[aria-pressed=true] svg{fill:currentColor}
-.cover{border-radius:16px}
+.cover{border-radius:16px;margin-bottom:clamp(24px,4vw,36px)}
 article h2{margin:2em 0 .65em;font-size:clamp(1.35rem,1.8vw,1.65rem)}
 article p{color:var(--body);font-size:1.125rem;letter-spacing:-.02em;line-height:1.9;margin-bottom:1.15em}
 .more{border-top:1px solid var(--line);padding-top:28px;margin-top:44px}
