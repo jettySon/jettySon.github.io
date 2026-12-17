@@ -10,6 +10,7 @@ const posts = defineCollection({
     summary: z.string().min(1),
     cover: z.string().regex(/^[a-z0-9-]+$/),
     date: z.coerce.date(),
+    series: z.object({ name: z.string().min(1), part: z.number().int().positive() }).optional(),
     draft: z.boolean().default(false)
   })
 })

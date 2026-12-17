@@ -1,0 +1,34 @@
+<figure class="interval-demo">
+  <figcaption>‘보통’을 두 번 눌렀을 때</figcaption>
+  <label for="elapsed">두 평가 사이의 시간 <strong id="gap">3일</strong></label>
+  <input id="elapsed" type="range" min="1" max="144" step="1" value="72" aria-valuetext="3일" />
+  <div class="ends" aria-hidden="true"><span>1시간</span><span>6일</span></div>
+  <output for="elapsed">다음 복습까지 <strong id="interval">4일 5시간</strong></output>
+</figure>
+<style>
+  figure {margin: 1.5rem 0; background: var(--rail); padding: clamp(16px, 4vw, 28px); border: 2px solid var(--outline)}
+  figcaption {font: 700 1rem var(--pixel); margin-bottom: 1.5rem}
+  label, output, .ends {display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap}
+  input {width: 100%; height: 32px; margin: 6px 0 0; accent-color: var(--purple); cursor: pointer}
+  strong {color: var(--purple); font-variant-numeric: tabular-nums}
+  .ends {font-size: .85rem; color: var(--muted)}
+  output {margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--shade); font-size: 1.125rem}
+</style>
+<script>
+  const slider = document.querySelector<HTMLInputElement>('#elapsed')!
+  const gap = document.querySelector('#gap')!
+  const interval = document.querySelector('#interval')!
+  function duration(hours: number) {
+    const days = Math.floor(hours / 24)
+    return [days && days + '일', hours % 24 && hours % 24 + '시간'].filter(Boolean).join(' ')
+  }
+  slider.oninput = () => {
+    const hours = slider.valueAsNumber
+    const label = duration(hours)
+    gap.textContent = label
+    slider.setAttribute('aria-valuetext', label)
+    // 첫 '보통'의 간격은 72시간. 두 번째 평가도 '보통'인 경우만 다룬다.
+    const forgotten = 1 - Math.pow(0.85, hours / 72)
+    interval.textContent = duration(Math.round(72 * (1.15 + 1.65 * forgotten)))
+  }
+</script>

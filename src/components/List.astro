@@ -24,7 +24,7 @@ const tabs = ['전체', '개발 경험', '인터랙션', '프로젝트', '회고
     <a class="row" href={postUrl(post)} data-id={post.id} data-category={post.data.category}
       data-body={mode==='all' ? post.body : undefined} hidden={mode==='saved'}>
       <div class="text">
-        <div class="category">{post.data.category}</div>
+        <div class="category">{post.data.category}{post.data.series && ` · ${post.data.series.name} ${post.data.series.part}편`}</div>
         <h2>{post.data.title}</h2><p>{post.data.summary}</p>
         <Meta post={post}>{mode === 'all' && <PostViews postId={post.id} />}</Meta>
       </div>

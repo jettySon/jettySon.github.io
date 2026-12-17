@@ -9,15 +9,20 @@ export async function getStaticPaths() {
   const posts = await getPosts()
   return posts.map((post,i) => ({
     params: { id: post.id },
-    props: { post, next: posts[(i+1) % posts.length] }
+    props: {
+      post, next: posts[(i+1) % posts.length],
+      series: post.data.series ? posts
+        .filter(item => item.data.series?.name === post.data.series?.name)
+        .sort((a, b) => a.data.series!.part - b.data.series!.part) : []
+    }
   }))
 }
-interface Props { post: Post; next: Post }
-const { post, next } = Astro.props
+interface Props { post: Post; next: Post; series: Post[] }
+const { post, next, series } = Astro.props
 const { Content } = await render(post)
 ---
 <Blog title={post.data.title} description={post.data.summary}>
-  <div class="crumb"><a href={url()}>전체 글</a> / {post.data.category}</div>
+  <div class="crumb"><a href={url()}>전체 글</a> / {post.data.category}{post.data.series && ` / ${post.data.series.name} ${post.data.series.part}편`}</div>
   <article>
     <h1>{post.data.title}</h1>
     <div class="byline">
@@ -26,9 +31,19 @@ const { Content } = await render(post)
     </div>
     <img class="cover" src={coverUrl(post)} width="885" height="440" alt="" />
     <Content />
+    {post.data.series && (
+      <nav class="series" aria-label={post.data.series.name + ' 연재 목차'}>
+        <strong>{post.data.series.name} 개발기</strong>
+        {series.map(item => (
+          <a href={postUrl(item)} aria-current={item.id === post.id ? 'page' : undefined}>
+            <span>{item.data.series!.part}편</span>{item.data.title}
+          </a>
+        ))}
+      </nav>
+    )}
     <div class="more">
       <a class="link" href={url()}>전체 글 보기</a>
-      {next.id !== post.id && <a href={postUrl(next)}>다음 글 · {next.data.title}</a>}
+      {!series.length && next.id !== post.id && <a href={postUrl(next)}>다음 글 · {next.data.title}</a>}
     </div>
   </article>
 </Blog>
@@ -50,3 +65,12 @@ const { Content } = await render(post)
   window.addEventListener('pageshow',update)
   window.addEventListener('storage',update)
 </script>
+
+<style>
+  .series {margin-top: 2.5rem; padding: 1.25rem; background: var(--rail)}
+  .series strong {display: block; margin-bottom: .5rem; font-family: var(--pixel)}
+  .series a {display: flex; gap: .8rem; padding: .6rem 0; line-height: 1.55}
+  .series span {flex: none}
+  .series a[aria-current] {color: var(--purple); font-weight: 700}
+  .series a:hover {text-decoration: underline}
+</style>
