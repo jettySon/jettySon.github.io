@@ -24,3 +24,35 @@ for(const page of ['index.html','projects/index.html','saved/index.html']){
   assert.ok(times.length>0,page)
   assert.deepEqual(times,[...times].sort((a,b)=>b-a),page)
 }
+
+const site = pagesConfig(process.env.GITHUB_REPOSITORY).site ?? 'https://jettyson.github.io'
+const home = new URL(base,site)
+const sitemap = readFileSync('dist/sitemap.xml','utf8')
+const rss = readFileSync('dist/rss.xml','utf8')
+const links = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1])
+const posts = []
+assert.ok(readFileSync('dist/robots.txt','utf8').includes('Sitemap: '+home+'sitemap.xml'))
+assert.equal(links.length, pages.length-1)
+for(const page of pages){
+  const html = readFileSync('dist/'+page,'utf8')
+  const canonical = new URL(page.replace(/index\.html$/,''),home).href
+  assert.ok(html.includes('rel="canonical" href="'+canonical+'"'),page)
+  assert.ok(html.includes('property="og:url" content="'+canonical+'"'),page)
+  assert.ok(html.includes('name="twitter:card" content="summary_large_image"'),page)
+  const image = html.match(/property="og:image" content="([^"]+)"/)?.[1]
+  assert.ok(image?.startsWith(home+'share/') && existsSync('dist/'+image.slice(home.href.length)),page)
+  assert.equal(links.includes(canonical),page !== 'saved/index.html',page)
+  assert.equal(html.includes('content="noindex,follow"'),page === 'saved/index.html',page)
+  const data = JSON.parse(html.match(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/s)[1])
+  assert.equal(data.url,canonical,page)
+  if(!page.startsWith('posts/')) continue
+  assert.equal(data['@type'],'BlogPosting')
+  assert.ok(data.headline && data.author.name && data.keywords.length && data.image === image,page)
+  assert.ok(Number.isFinite(Date.parse(data.datePublished)),page)
+  posts.push(canonical)
+}
+const guids = [...rss.matchAll(/<guid>([^<]+)<\/guid>/g)].map(m=>m[1])
+assert.equal(new Set(guids).size,Math.min(posts.length,20))
+assert.ok(guids.every(guid=>posts.includes(guid)))
+assert.ok(!rss.includes('&lt;script') && Buffer.byteLength(rss)<10_000_000)
+console.log('Verified '+links.length+' sitemap URLs and '+guids.length+' RSS items')

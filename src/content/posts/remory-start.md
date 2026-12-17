@@ -1,5 +1,7 @@
 ---
 title: "자격증 공부를 하다가 암기장 앱을 만들었다"
+seoTitle: "자격증 공부를 하다가 만든 암기장 앱 리모리 | React와 Android WebView"
+tags: [리모리, React, TypeScript, Android, WebView, 암기장]
 category: "프로젝트"
 series: { name: "리모리", part: 1 }
 summary: "일괄 등록 버튼은 있는데 엑셀에 뭘 어떻게 적어야 할까? 카드 등록 방식을 바꾸고, 웹에서 만든 리모리를 Android 앱으로 확장했다."

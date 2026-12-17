@@ -5,7 +5,7 @@ import List from '../components/List.astro'
 import ProjectLinks from '../components/ProjectLinks.astro'
 import { projects } from '../lib/projects'
 ---
-<Blog title="프로젝트" active="projects/">
+<Blog title="프로젝트" active="projects/" description="별도서관, 리모리, 지구가 16개라면의 실제 화면과 기술 스택, 서비스 링크와 개발 과정을 소개합니다.">
   <List mode="projects">
     <div class="projects">
       {projects.map((project) => {

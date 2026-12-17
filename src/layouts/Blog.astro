@@ -1,4 +1,6 @@
 ---
+import SearchHead from '../components/SearchHead.astro'
+import type { Post } from '../lib/posts'
 import ProjectSprite from '../components/ProjectSprite.astro'
 import '../styles/global.css'
 import PixelIcon from '../components/PixelIcon.astro'
@@ -10,7 +12,7 @@ const navigation = [
   ['', '전체 글', 'doc'], ['projects/', '프로젝트', 'code'],
   ['lab/', '실험실', 'flask'], ['about/', '소개', 'person'], ['saved/', '저장한 글', 'mark']
 ] as const
-interface Props { title: string; active?: string; description?: string }
+interface Props { title: string; active?: string; description?: string; post?: Post }
 const {title,active='',description='SHUR 슈르의 기술 블로그. 직접 만든 서비스를 쓰면서 발견한 문제와 화면부터 서버까지 개선한 과정을 기록합니다.'}=Astro.props
 ---
 <!doctype html>
@@ -18,10 +20,8 @@ const {title,active='',description='SHUR 슈르의 기술 블로그. 직접 만�
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta name="description" content={description} />
-  <title>{title} · SHUR 슈르</title>
+  <SearchHead {title} {description} {active} post={Astro.props.post} />
   <link rel="icon" href={url('images/chick.svg')} />
-  {Astro.site && <link rel="canonical" href={new URL(Astro.url.pathname,Astro.site)} />}
   <script is:inline>
     try { if(localStorage.getItem('hyerim.theme')==='dark') document.documentElement.dataset.theme = 'dark' } catch {}
   </script>

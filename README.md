@@ -66,3 +66,11 @@ npx wrangler deploy --config workers/visitors/wrangler.toml
 ```
 
 GitHub 저장소의 Settings → Secrets and variables → Actions → Variables에서 `PUBLIC_VISITOR_COUNTER_URL`에 배포 출력의 Worker 주소 뒤에 `/visits`를 붙인 URL을 저장하고 Pages를 다시 빌드합니다. 커스텀 도메인을 사용하면 Worker 설정의 `BLOG_ORIGIN`도 변경합니다. API 주소를 설정하지 않으면 사이드바에는 `—`가 표시됩니다.
+
+## 검색과 공유
+
+빌드할 때 공개 페이지를 sitemap.xml에, 최근 글 20편의 본문을 rss.xml에 담습니다. 저장한 글 페이지는 색인 대상에서 제외됩니다. 공유용 JPEG는 기존 WebP 표지에서 생성합니다. 글 제목과 요약, 발행일, 표지로 검색 정보와 BlogPosting 데이터를 만듭니다.
+
+글에 `tags: [React, TypeScript]`를 지정하면 해당 태그를 우선합니다. 생략하면 글에서 알려진 기술명과 연재명을 찾아 태그로 사용합니다. 관련 글은 같은 태그가 많은 순서로 최대 세 편을 표시하고 같은 연재는 기존 목차로 연결합니다. 검색과 공유에만 별도 제목을 쓰려면 `seoTitle`을 지정합니다.
+
+Google Search Console과 네이버 서치어드바이저의 HTML 태그 인증은 GitHub 저장소 Settings → Secrets and variables → Actions → Variables에서 설정합니다. 각 태그의 content 값만 `PUBLIC_GOOGLE_SITE_VERIFICATION`과 `PUBLIC_NAVER_SITE_VERIFICATION`에 넣고 Actions에서 Astro on GitHub Pages를 다시 실행하세요. 인증 확인 후에도 변수를 유지하세요.

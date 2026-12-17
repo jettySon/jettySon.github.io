@@ -1,6 +1,6 @@
 ---
 import { render } from 'astro:content'
-import { getPosts, url, postUrl, coverUrl, type Post } from '../../lib/posts'
+import { getPosts, url, postUrl, coverUrl, postTags, relatedPosts, type Post } from '../../lib/posts'
 import Blog from '../../layouts/Blog.astro'
 import Meta from '../../components/Meta.astro'
 import Icon from '../../components/Icon.astro'
@@ -10,18 +10,18 @@ export async function getStaticPaths() {
   return posts.map((post,i) => ({
     params: { id: post.id },
     props: {
-      post, next: posts[(i+1) % posts.length],
+      post, related: relatedPosts(post, posts), next: posts[(i+1) % posts.length],
       series: post.data.series ? posts
         .filter(item => item.data.series?.name === post.data.series?.name)
         .sort((a, b) => a.data.series!.part - b.data.series!.part) : []
     }
   }))
 }
-interface Props { post: Post; next: Post; series: Post[] }
-const { post, next, series } = Astro.props
+interface Props { post: Post; next: Post; related: Post[]; series: Post[] }
+const { post, next, series, related } = Astro.props
 const { Content } = await render(post)
 ---
-<Blog title={post.data.title} description={post.data.summary}>
+<Blog {post} title={post.data.title} description={post.data.summary}>
   <div class="crumb"><a href={url()}>전체 글</a> / {post.data.category}{post.data.series && ` / ${post.data.series.name} ${post.data.series.part}편`}</div>
   <article>
     <h1>{post.data.title}</h1>
@@ -30,7 +30,10 @@ const { Content } = await render(post)
       <button id="save" class="action" data-id={post.id} aria-pressed="false"><Icon name="mark" /><span>글 저장</span></button>
     </div>
     <img class="cover" src={coverUrl(post)} width="885" height="440" alt="" />
-    <Content />
+    <div data-feed-body><Content /></div>
+    <div class="topics" aria-label="글 주제">
+      {postTags(post).map(tag => <a href={url('?search='+encodeURIComponent(tag))}>#{tag}</a>)}
+    </div>
     {post.data.series && (
       <nav class="series" aria-label={post.data.series.name + ' 연재 목차'}>
         <strong>{post.data.series.name} 개발기</strong>
@@ -41,9 +44,13 @@ const { Content } = await render(post)
         ))}
       </nav>
     )}
+    {related.length > 0 && <nav class="series" aria-label="관련 글">
+      <strong>관련 글</strong>
+      {related.map(item => <a href={postUrl(item)}>{item.data.title}</a>)}
+    </nav>}
     <div class="more">
       <a class="link" href={url()}>전체 글 보기</a>
-      {!series.length && next.id !== post.id && <a href={postUrl(next)}>다음 글 · {next.data.title}</a>}
+      {!series.length && !related.length && next.id !== post.id && <a href={postUrl(next)}>다음 글 · {next.data.title}</a>}
     </div>
   </article>
 </Blog>
@@ -67,6 +74,9 @@ const { Content } = await render(post)
 </script>
 
 <style>
+  .topics {display:flex; flex-wrap:wrap; gap:.4rem 1rem; margin-top:2rem}
+  .topics a {color:var(--purple); padding:.3em 0; font-weight:600}
+  .topics a:hover {text-decoration:underline}
   .series {margin-top: 2.5rem; padding: 1.25rem; background: var(--rail)}
   .series strong {display: block; margin-bottom: .5rem; font-family: var(--pixel)}
   .series a {display: flex; gap: .8rem; padding: .6rem 0; line-height: 1.55}

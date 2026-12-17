@@ -26,6 +26,8 @@ jobs:
       - run: npm test
       - run: npm run build
         env:
+          PUBLIC_GOOGLE_SITE_VERIFICATION: ${{ vars.PUBLIC_GOOGLE_SITE_VERIFICATION }}
+          PUBLIC_NAVER_SITE_VERIFICATION: ${{ vars.PUBLIC_NAVER_SITE_VERIFICATION }}
           PUBLIC_VISITOR_COUNTER_URL: ${{ vars.PUBLIC_VISITOR_COUNTER_URL }}
       - run: npm run verify
       - uses: actions/upload-pages-artifact@v5

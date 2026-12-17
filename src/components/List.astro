@@ -1,5 +1,5 @@
 ---
-import { getPosts, coverUrl, postUrl, url } from '../lib/posts'
+import { getPosts, coverUrl, postTags, postUrl, url } from '../lib/posts'
 import Meta from './Meta.astro'
 import PostViews from './PostViews.astro'
 interface Props { mode?: 'all' | 'projects' | 'saved' }
@@ -22,7 +22,7 @@ const tabs = ['전체', '개발 경험', '인터랙션', '프로젝트', '회고
 <div id="list" data-mode={mode}>
   {items.map((post,i) => (
     <a class="row" href={postUrl(post)} data-id={post.id} data-category={post.data.category}
-      data-body={mode==='all' ? post.body : undefined} hidden={mode==='saved'}>
+      data-tags={postTags(post).join(' ')} data-body={mode==='all' ? post.body : undefined} hidden={mode==='saved'}>
       <div class="text">
         <div class="category">{post.data.category}{post.data.series && ` · ${post.data.series.name} ${post.data.series.part}편`}</div>
         <h2>{post.data.title}</h2><p>{post.data.summary}</p>
@@ -48,7 +48,7 @@ const tabs = ['전체', '개발 경험', '인터랙션', '프로젝트', '회고
   const rows = Array.from(list.querySelectorAll<HTMLElement>('.row'), row => {
     const content = row.querySelector('.text')?.cloneNode(true) as HTMLElement | undefined
     content?.querySelector('[data-post-views]')?.remove()
-    return { row, searchText: `${content?.textContent ?? ''} ${row.dataset.body ?? ''}` }
+    return { row, searchText: `${content?.textContent ?? ''} ${row.dataset.tags} ${row.dataset.body ?? ''}` }
   })
   const tabs = document.querySelectorAll<HTMLButtonElement>('.tabs button')
   const input = document.querySelector<HTMLInputElement>('#q')
@@ -79,7 +79,8 @@ const tabs = ['전체', '개발 경험', '인터랙션', '프로젝트', '회고
       if(open) input.focus()
       else { input.value=''; update(); search.focus() }
     }
-    if(new URLSearchParams(location.search).has('search')) show(true)
+    const query = new URLSearchParams(location.search).get('search')
+    if(query !== null) { input.value=query; show(true) }
     search.onclick = event => {event.preventDefault();show(panel.hidden)}
     input.oninput = update
     document.addEventListener('keydown',event => {if(event.key==='Escape'&&!panel.hidden) show(false)})

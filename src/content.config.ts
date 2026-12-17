@@ -6,6 +6,8 @@ const posts = defineCollection({
   loader: glob({ pattern: '*.{md,mdx}', base: './src/content/posts' }),
   schema: z.object({
     title: z.string().min(1),
+    tags: z.array(z.string().trim().min(1)).optional(),
+    seoTitle: z.string().trim().min(1).optional(),
     category: z.enum(['개발 경험', '인터랙션', '프로젝트', '회고']),
     summary: z.string().min(1),
     cover: z.string().regex(/^[a-z0-9-]+$/),
