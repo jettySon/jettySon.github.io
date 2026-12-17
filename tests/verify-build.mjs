@@ -18,3 +18,9 @@ for(const page of pages){
   }
 }
 console.log('Checked '+pages.length+' HTML files under '+base)
+for(const page of ['index.html','projects/index.html','saved/index.html']){
+  const html=readFileSync('dist/'+page,'utf8')
+  const times=Array.from(html.matchAll(/<a class="row"[^>]*>[\s\S]*?<time datetime="([^"]+)"/g),m=>Date.parse(m[1]))
+  assert.ok(times.length>0,page)
+  assert.deepEqual(times,[...times].sort((a,b)=>b-a),page)
+}

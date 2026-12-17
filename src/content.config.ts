@@ -9,7 +9,7 @@ const posts = defineCollection({
     category: z.enum(['개발 경험', '인터랙션', '프로젝트', '회고']),
     summary: z.string().min(1),
     cover: z.string().regex(/^[a-z0-9-]+$/),
-    date: z.coerce.date(),
+    date: z.string().datetime({ offset: true }).transform(value => new Date(value)),
     series: z.object({ name: z.string().min(1), part: z.number().int().positive() }).optional(),
     draft: z.boolean().default(false)
   })

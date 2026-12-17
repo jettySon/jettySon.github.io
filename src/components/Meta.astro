@@ -2,7 +2,7 @@
 import type { Post } from '../lib/posts'
 interface Props { post: Post }
 const { post } = Astro.props
-const date = post.data.date.toISOString().slice(0,10)
+const date = post.data.date.toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' })
 const minutes = Math.max(1, Math.ceil((post.body || '').length / 450))
 ---
-<div class="meta"><time datetime={date}>{date.replaceAll('-', '.')}</time><span>·</span>{minutes}분<slot /></div>
+<div class="meta"><time datetime={post.data.date.toISOString()}>{date.replaceAll('-', '.')}</time><span>·</span>{minutes}분<slot /></div>
