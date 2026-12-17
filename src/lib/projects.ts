@@ -14,6 +14,7 @@ export const starArchive = {
   previewAlt: '별도서관의 별자리 책',
   preview: url('images/archive-preview.webp'),
   summary: '출생 시점의 천체 위치와 타로 카드를 바탕으로 운세를 해석하는 웹 서비스입니다. 현재는 하늘 지도만 공개합니다.',
+  stack: ['React', 'TypeScript', 'Three.js', 'Java 21', 'Spring Boot', 'MySQL'],
   primaryLink: { label: '하늘 지도 열기', href: url('lab/') },
   links: [
     { label: '프런트엔드 코드', href: 'https://github.com/jettySon/the_star_archive_front' },
@@ -32,6 +33,7 @@ export const projects = [
     previewAlt: '리모리 오늘의 복습 화면',
     preview: url('images/remory.webp'),
     summary: '단어와 개념을 암기 카드로 학습하는 앱입니다. 기억한 정도를 4단계로 평가하면 카드별로 다음 복습일을 자동으로 정합니다.',
+    stack: ['React', 'TypeScript', 'Java 21', 'Spring Boot', 'MySQL', 'Android WebView'],
     primaryLink: { label: '리모리 열기', href: 'https://remory.kr/' },
     links: [
       { label: '웹 코드', href: 'https://github.com/jettySon/remory_front' },
@@ -47,7 +49,9 @@ export const projects = [
     icon: 'planet' as const,
     previewAlt: '지구 주위에 MBTI 유형을 배치한 세계 탐색 화면',
     preview: url('images/worlds.webp'),
-    summary: '주민 모두가 같은 MBTI인 가상 세계 16곳을 다룬 웹 콘텐츠입니다. 두 세계를 골라 정전이 났을 때의 반응을 비교할 수 있습니다.',
+    summary: 'MBTI 유형별로 만든 가상 세계 16곳을 탐색하는 웹 콘텐츠입니다. 두 세계를 골라 정전에 어떻게 대처하는지 비교할 수 있습니다.',
+    motivation: '“모두가 같은 MBTI라면 일상이 어떻게 달라질까?”라는 궁금증에서 시작했습니다.',
+    stack: ['JavaScript', 'SVG', 'Vite', 'Cloudflare Workers'],
     primaryLink: { label: '체험하기', href: 'https://mbti-world.sonjetty.workers.dev/' },
     links: [],
   },

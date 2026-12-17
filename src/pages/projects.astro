@@ -8,31 +8,38 @@ import { projects } from '../lib/projects'
 <Blog title="프로젝트" active="projects/">
   <List mode="projects">
     <div class="projects">
-      {projects.map(({ name, icon, previewAlt, preparing, preview, primaryLink, summary, links }) => (
-        <section class="project">
-          <a class="preview" href={primaryLink.href} aria-label={name + ' ' + primaryLink.label}>
-            <img src={preview} width="860" height="516" alt={previewAlt} />
-          </a>
-          <div class="description">
-            <h2><ProjectSprite name={icon} />{name}{preparing && <span class="project-status">준비 중</span>}</h2>
-            <p>{summary}</p>
-            <div class="actions">
-              <a class="launch" class:list={{ demo: preparing }} href={primaryLink.href}>
-                {primaryLink.label}
-                <span aria-hidden="true">{primaryLink.href.startsWith('https:') ? '↗' : '→'}</span>
-              </a>
-              {links.length > 0 && (
-                <details>
-                  <summary>GitHub</summary>
-                  <div class="repositories">
-                    <ProjectLinks links={links} label={name + ' GitHub 저장소'} />
-                  </div>
-                </details>
-              )}
+      {projects.map((project) => {
+        const { name, icon, previewAlt, preparing, preview, primaryLink, summary, stack, links } = project
+        return (
+          <section class="project">
+            <a class="preview" href={primaryLink.href} aria-label={name + ' ' + primaryLink.label}>
+              <img src={preview} width="860" height="516" alt={previewAlt} />
+            </a>
+            <div class="description">
+              <h2><ProjectSprite name={icon} />{name}{preparing && <span class="project-status">준비 중</span>}</h2>
+              <p>{summary}</p>
+              {'motivation' in project && <p class="motivation">{project.motivation}</p>}
+              <ul class="stack" aria-label={name + ' 기술 스택'}>
+                {stack.map(tech => <li>{tech}</li>)}
+              </ul>
+              <div class="actions">
+                <a class="launch" class:list={{ demo: preparing }} href={primaryLink.href}>
+                  {primaryLink.label}
+                  <span aria-hidden="true">{primaryLink.href.startsWith('https:') ? '↗' : '→'}</span>
+                </a>
+                {links.length > 0 && (
+                  <details>
+                    <summary>GitHub</summary>
+                    <div class="repositories">
+                      <ProjectLinks links={links} label={name + ' GitHub 저장소'} />
+                    </div>
+                  </details>
+                )}
+              </div>
             </div>
-          </div>
-        </section>
-      ))}
+          </section>
+        )
+      })}
     </div>
   </List>
 </Blog>
@@ -54,13 +61,28 @@ import { projects } from '../lib/projects'
   .preview img {width: 100%; height: auto}
   .description {display: flex; flex-direction: column; flex: 1; padding: clamp(10px, 1vw, 18px)}
   .project h2 {display: flex; align-items: center; gap: 8px; font: 700 clamp(1rem,1.4vw,1.25rem)/1.5 var(--pixel); letter-spacing: 0}
-  .project p {margin: 9px 0 20px; color: var(--body); line-height: 1.65; font-size: .96rem}
+  .project p {margin-top: 9px; color: var(--body); line-height: 1.65; font-size: .96rem}
+  .project .motivation {border-left: 3px solid var(--number); padding-left: 10px; font-size: .9rem}
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: auto 0 20px;
+    padding: 16px 0 0;
+    list-style: none;
+  }
+  .stack li {
+    background: var(--rail);
+    color: var(--body);
+    padding: 4px 7px;
+    font: 600 .8rem/1.35 system-ui, sans-serif;
+    letter-spacing: 0;
+  }
   .actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;
-    margin-top: auto;
     font: 700 .875rem var(--pixel);
   }
   .launch, summary {
