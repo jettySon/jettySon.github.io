@@ -8,15 +8,11 @@ import { projects } from '../lib/projects'
 <Blog title="프로젝트" active="projects/">
   <List mode="projects">
     <div class="projects">
-      {projects.map(({ name, icon, art, preparing, preview, primaryLink, summary, links }) => (
+      {projects.map(({ name, icon, previewAlt, preparing, preview, primaryLink, summary, links }) => (
         <section class="project">
-          <div class="scene">
-            <a class="preview" href={primaryLink.href} aria-label={name + ' ' + primaryLink.label}>
-              <img src={art} width="860" height="516" alt="" />
-              <img src={preview} width="860" height="516" alt={name + ' 미리보기'} hidden />
-            </a>
-            <button type="button" aria-label={name + ' 미리보기 전환'} aria-pressed="false">미리보기</button>
-          </div>
+          <a class="preview" href={primaryLink.href} aria-label={name + ' ' + primaryLink.label}>
+            <img src={preview} width="860" height="516" alt={previewAlt} />
+          </a>
           <div class="description">
             <h2><ProjectSprite name={icon} />{name}{preparing && <span class="project-status">준비 중</span>}</h2>
             <p>{summary}</p>
@@ -55,19 +51,7 @@ import { projects } from '../lib/projects'
     box-shadow: var(--frame);
     padding: 5px;
   }
-  .scene {position: relative; background: var(--rail)}
-  .preview img {width: 100%; height: auto; aspect-ratio: 5/3; object-fit: cover}
-  .scene button {
-    position: absolute;
-    right: 6px;
-    bottom: 6px;
-    background: #251a42e8;
-    color: white;
-    padding: 7px 9px;
-    font: 700 .75rem var(--pixel);
-    box-shadow: inset 0 0 0 1px #ffffff88;
-  }
-  .scene button:hover {background: #572fb1}
+  .preview img {width: 100%; height: auto}
   .description {display: flex; flex-direction: column; flex: 1; padding: clamp(10px, 1vw, 18px)}
   .project h2 {display: flex; align-items: center; gap: 8px; font: 700 clamp(1rem,1.4vw,1.25rem)/1.5 var(--pixel); letter-spacing: 0}
   .project p {margin: 9px 0 20px; color: var(--body); line-height: 1.65; font-size: .96rem}
@@ -113,26 +97,16 @@ import { projects } from '../lib/projects'
   @media (min-width: 601px) and (max-width: 1080px) {
     .projects {grid-template-columns: 1fr}
     .project {flex-direction: row}
-    .scene {width: 40%; align-self: center}
+    .preview {width: 40%; align-self: center}
     .description {padding-left: 20px}
   }
   @media (max-width: 600px) {
     .projects {grid-template-columns: 1fr; margin-top: 18px; gap: 22px}
     .description {padding: 18px}
     .launch, summary {min-height: 44px}
-    .scene button {min-height: 38px}
   }
 </style>
 <script>
-  for (const button of document.querySelectorAll<HTMLButtonElement>('.scene button')) {
-    const [art, preview] = button.parentElement!.querySelectorAll('img')
-    button.onclick = () => {
-      art.hidden = !art.hidden
-      preview.hidden = !art.hidden
-      button.setAttribute('aria-pressed', String(art.hidden))
-      button.textContent = art.hidden ? '그림 보기' : '미리보기'
-    }
-  }
   const menus = document.querySelectorAll<HTMLDetailsElement>('.actions details')
   document.addEventListener('click', event => {
     for (const menu of menus) {
