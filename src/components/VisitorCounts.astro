@@ -1,0 +1,79 @@
+---
+const endpoint = import.meta.env.PUBLIC_VISITOR_COUNTER_URL?.trim()
+---
+
+<dl class="visitor-counts" data-visitor-counts data-endpoint={endpoint} aria-label="방문자 통계">
+  <div>
+    <dt>오늘 방문자</dt>
+    <dd data-today aria-label="집계 전">—</dd>
+  </div>
+  <div>
+    <dt>누적 방문자</dt>
+    <dd data-total aria-label="집계 전">—</dd>
+  </div>
+</dl>
+
+<script>
+  const counts = document.querySelector<HTMLDListElement>('[data-visitor-counts]')
+  const today = counts?.querySelector<HTMLElement>('[data-today]')
+  const total = counts?.querySelector<HTMLElement>('[data-total]')
+  const endpoint = counts?.dataset.endpoint
+
+  function visitorId() {
+    try {
+      const key = 'hyerim.visitor'
+      const saved = localStorage.getItem(key)
+      if (saved) return saved
+      const id = crypto.randomUUID()
+      localStorage.setItem(key, id)
+      return id
+    } catch {
+      return undefined
+    }
+  }
+
+  if (endpoint && today && total) {
+    const id = visitorId()
+    fetch(endpoint, id ? { method: 'POST', body: id } : {})
+      .then(async response => {
+        if (!response.ok) throw new Error('방문자 집계 API 응답 오류')
+        const result = await response.json()
+        if (!Number.isSafeInteger(result.today) || !Number.isSafeInteger(result.total)) {
+          throw new Error('방문자 집계 결과 오류')
+        }
+        const number = new Intl.NumberFormat('ko-KR')
+        today.textContent = `${number.format(result.today)}명`
+        total.textContent = `${number.format(result.total)}명`
+        today.removeAttribute('aria-label')
+        total.removeAttribute('aria-label')
+      })
+      .catch(() => {
+        today.setAttribute('aria-label', '집계를 불러올 수 없음')
+        total.setAttribute('aria-label', '집계를 불러올 수 없음')
+      })
+  }
+</script>
+
+<style>
+  .visitor-counts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 14px 0 0;
+    padding: 12px 0 0;
+    border-top: 1px solid var(--rule);
+    text-align: center;
+    font-size: .8125rem;
+    color: var(--muted);
+  }
+  dd {
+    margin: 4px 0 0;
+    color: var(--ink);
+    font-size: .9375rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 850px) {
+    .visitor-counts {margin: 0; padding: 9px 0 10px}
+  }
+</style>

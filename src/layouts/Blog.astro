@@ -2,6 +2,7 @@
 import '../styles/global.css'
 import PixelIcon from '../components/PixelIcon.astro'
 import Icon from '../components/Icon.astro'
+import VisitorCounts from '../components/VisitorCounts.astro'
 import { url } from '../lib/posts'
 const navigation = [
   ['', '전체 글', 'doc'], ['projects/', '프로젝트', 'code'],
@@ -35,6 +36,7 @@ const {title,active='',description='손혜림의 기술 블로그. 예약 시스
     <nav aria-label="주 메뉴">
       {navigation.map(([path, label, icon]) => <a href={url(path)} aria-current={active === path ? 'page' : undefined}><PixelIcon name={icon}/><span>{label}</span></a>)}
     </nav>
+    <VisitorCounts />
   </aside>
   <div class="shell">
     <div class="tools">

@@ -49,4 +49,16 @@ npm run preview
 - main 브랜치에 푸시하거나 수동 실행하면 GitHub Actions가 빌드하고 검증한 뒤 GitHub Pages에 배포합니다.
 - GitHub Actions의 GITHUB_REPOSITORY 값에 따라 계정 사이트는 루트 경로를, 프로젝트 사이트는 저장소 이름을 포함한 경로를 사용합니다. 커스텀 도메인을 연결한다면 src/lib/pages.mjs의 site와 base를 해당 주소에 맞게 바꾸세요.
 
-로컬 저장소에는 GitHub 원격 주소가 지정되어 있지 않습니다.
+이 프로젝트의 배포 저장소는 [jettySon/jettySon.github.io](https://github.com/jettySon/jettySon.github.io)입니다.
+
+## 방문자 집계
+
+오늘 방문자는 한국 시간 자정부터 같은 브라우저를 하루에 한 번 집계합니다. 누적 방문자는 집계를 시작한 뒤 같은 브라우저를 한 번만 셉니다. 브라우저에서 만든 임의 식별자를 사용하며, 식별자를 저장할 수 없는 환경에서는 집계 결과만 조회합니다.
+
+Cloudflare 계정으로 `npx wrangler login`을 실행하고, 프로젝트 루트에서 집계 Worker를 배포합니다.
+
+```sh
+npx wrangler deploy --config workers/visitors/wrangler.toml
+```
+
+GitHub 저장소의 Settings → Secrets and variables → Actions → Variables에서 `PUBLIC_VISITOR_COUNTER_URL`에 배포 출력의 Worker 주소 뒤에 `/visits`를 붙인 URL을 저장하고 Pages를 다시 빌드합니다. 커스텀 도메인을 사용하면 Worker 설정의 `BLOG_ORIGIN`도 변경합니다. API 주소를 설정하지 않으면 사이드바에는 `—`가 표시됩니다.
