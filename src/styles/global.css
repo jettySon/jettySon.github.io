@@ -123,6 +123,7 @@ article img{max-width:100%}
 #sky span{position:relative}
 
 /* 작업실과 메뉴 */
+.sidebar-menu {display: contents}
 aside {
   --pixel-ink: #40335e;
   --rule: color-mix(in srgb, var(--purple) 13%, transparent);
@@ -187,7 +188,7 @@ aside nav {
   border-top: 1px solid var(--rule);
   display: flex;
   flex-direction: column;
-  flex: 1 0 auto;
+  flex: none;
   gap: 6px;
 }
 aside nav a {
@@ -209,7 +210,7 @@ aside nav svg {
   transition: transform .16s steps(2);
 }
 [data-theme=dark] aside nav svg {filter: drop-shadow(0 0 1px #ece5ff99)}
-aside nav a:last-child {margin-top: auto}
+.project-shortcuts {flex: 1 0 auto}
 aside nav a:is(:hover,:focus-visible) {background: var(--bg); color: var(--purple)}
 aside nav a:is(:hover,:focus-visible) svg {transform: translateY(-2px)}
 aside nav a[aria-current] {
@@ -225,14 +226,19 @@ aside nav a[aria-current]::after {
   background: currentColor;
   clip-path: polygon(25% 0,75% 0,75% 25%,100% 25%,100% 75%,75% 75%,75% 100%,25% 100%,25% 75%,0 75%,0 25%,25% 25%);
 }
-@media (min-width: 851px) and (max-height: 680px) {
+@media (min-width: 851px) and (max-height: 840px) {
   aside {padding-block: 14px}
-  .studio {max-width: 26vh}
+  .studio {max-width: 27vh}
   .brand {margin-top: 12px}
   aside nav {margin-top: 16px; padding-top: 12px; gap: 3px}
 }
 @media (max-width: 850px) {
-  aside {
+  body {display: flex; flex-direction: column; min-height: 100svh}
+  aside {display: contents}
+  .shell {flex: 1}
+  .sidebar-menu {
+    display: flex;
+    flex-direction: column;
     position: relative;
     width: 100%;
     padding: 20px var(--gap) 0;

@@ -28,21 +28,33 @@ const {title,active='',description='손혜림의 기술 블로그. 예약 시스
 <body>
   <a class="skip" href="#content">본문으로 이동</a>
   <aside>
-    <button class="studio" type="button" data-theme-switch aria-label="테마 전환">
-      <img class="day" src={url('images/studio-day.webp')} width="768" height="576" alt="" />
-      <img class="night" src={url('images/studio-night.webp')} width="768" height="576" alt="" />
-      <span class="spark" aria-hidden="true"></span>
-    </button>
-    <a class="brand" href={url()}><img src={url('images/chick.svg')} width="36" height="36" alt="" /><span>Hyerim Son<small>Full-stack Developer</small></span></a>
-    <nav aria-label="주 메뉴">
-      {navigation.map(([path, label, icon]) => <a href={url(path)} aria-current={active === path ? 'page' : undefined}><PixelIcon name={icon}/><span>{label}</span></a>)}
-    </nav>
-    <section class="project-shortcuts" aria-labelledby="project-shortcuts-title">
-      <h2 id="project-shortcuts-title">프로젝트 바로가기</h2>
-      <ul>
-        {projects.map(({ name, primaryLink }) => <li><a class="link" href={primaryLink.href}>{name}</a></li>)}
-      </ul>
-    </section>
+    <div class="sidebar-menu">
+      <button class="studio" type="button" data-theme-switch aria-label="테마 전환">
+        <img class="day" src={url('images/studio-day.webp')} width="768" height="576" alt="" />
+        <img class="night" src={url('images/studio-night.webp')} width="768" height="576" alt="" />
+        <span class="spark" aria-hidden="true"></span>
+      </button>
+      <a class="brand" href={url()}><img src={url('images/chick.svg')} width="36" height="36" alt="" /><span>Hyerim Son<small>Full-stack Developer</small></span></a>
+      <nav aria-label="주 메뉴">
+        {navigation.map(([path, label, icon]) => <a href={url(path)} aria-current={active === path ? 'page' : undefined}><PixelIcon name={icon}/><span>{label}</span></a>)}
+      </nav>
+      <details class="project-shortcuts">
+        <summary>프로젝트 바로가기</summary>
+        {projects.map(({ shortcut, icon, primaryLink }) => (
+          <a href={primaryLink.href}>
+            <img src={icon} alt="" width="22" height="22" />
+            {shortcut}
+            <span aria-hidden="true">{primaryLink.href.startsWith('https:') ? '↗' : '→'}</span>
+          </a>
+        ))}
+      </details>
+      <script is:inline>
+        const shortcuts = document.currentScript.previousElementSibling
+        const desktop = matchMedia('(min-width: 851px)')
+        shortcuts.open = desktop.matches
+        desktop.addEventListener('change', event => { shortcuts.open = event.matches })
+      </script>
+    </div>
     <VisitorCounts />
   </aside>
   <div class="shell">
@@ -77,26 +89,46 @@ const {title,active='',description='손혜림의 기술 블로그. 예약 시스
 
 <style>
   .project-shortcuts {
-    margin-top: 14px;
-    padding: 11px 0 0;
+    margin-top: 12px;
     border-top: 1px solid var(--rule);
+    padding-inline: var(--inset);
   }
-  .project-shortcuts h2 {
-    color: var(--muted);
-    font-size: .8125rem;
-    letter-spacing: inherit;
-  }
-  .project-shortcuts ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 3px 10px;
-    margin: 4px 0 0;
-    padding: 0;
+  summary {
+    cursor: pointer;
     list-style: none;
-    font-size: .875rem;
+    padding-block: 12px 6px;
+    font-size: .8125rem;
+    font-weight: 650;
+    color: var(--muted);
   }
-  .project-shortcuts a {display: inline-block; padding: 4px 0}
+  summary::-webkit-details-marker {display: none}
+  summary::after {
+    content: '';
+    float: right;
+    width: 6px;
+    height: 6px;
+    margin: 4px 4px 0 0;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+  details[open] summary::after {transform: translateY(3px) rotate(225deg)}
+  .project-shortcuts a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 36px;
+    color: var(--body);
+    font-size: .9375rem;
+    font-weight: 550;
+  }
+  .project-shortcuts img {object-fit: cover; border-radius: 6px}
+  .project-shortcuts span {margin-left: auto; color: var(--muted)}
+  .project-shortcuts a:hover {color: var(--purple)}
   @media (max-width: 850px) {
-    .project-shortcuts {margin-top: 0; padding: 8px 0}
+    .project-shortcuts {margin: 0; padding: 0}
+    summary {padding-block: 12px}
+    .project-shortcuts a {min-height: 44px}
+    .project-shortcuts[open] {padding-bottom: 8px}
   }
 </style>

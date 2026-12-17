@@ -7,11 +7,29 @@ import { projects } from '../lib/projects'
 <Blog title="프로젝트" active="projects/">
   <List mode="projects">
     <div class="projects">
-      {projects.map(project => (
+      {projects.map(({ name, preview, primaryLink, summary, links }) => (
         <section class="project">
-          <h2>{project.name}</h2>
-          <p>{project.summary}</p>
-          <ProjectLinks links={[project.primaryLink, ...project.links]} label={`${project.name} 링크`} />
+          <a class="preview" href={primaryLink.href} aria-label={name + ' ' + primaryLink.label}>
+            <img src={preview} width="860" height="516" alt="" />
+          </a>
+          <div class="description">
+            <h2>{name}</h2>
+            <p>{summary}</p>
+            <div class="actions">
+              <a class="launch" href={primaryLink.href}>
+                {primaryLink.label}
+                <span aria-hidden="true">{primaryLink.href.startsWith('https:') ? '↗' : '→'}</span>
+              </a>
+              {links.length > 0 && (
+                <details>
+                  <summary>GitHub</summary>
+                  <div class="repositories">
+                    <ProjectLinks links={links} label={name + ' GitHub 저장소'} />
+                  </div>
+                </details>
+              )}
+            </div>
+          </div>
         </section>
       ))}
     </div>
@@ -21,15 +39,85 @@ import { projects } from '../lib/projects'
 <style>
   .projects {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-    gap: 16px;
-    margin-top: 24px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(14px, 1.5vw, 24px);
+    margin-top: 28px;
   }
   .project {
-    padding: 18px;
+    display: flex;
+    flex-direction: column;
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: 16px;
   }
-  .project h2 {font-size: 1.25rem}
-  .project p {margin-top: 7px; color: var(--body); line-height: 1.55}
+  .preview {overflow: hidden; border-radius: 15px 15px 0 0}
+  .preview img {width: 100%; height: auto; aspect-ratio: 5/3; object-fit: cover; transition: transform .25s}
+  .preview:hover img {transform: scale(1.04)}
+  .description {display: flex; flex-direction: column; flex: 1; padding: clamp(14px, 1.4vw, 22px)}
+  .project h2 {font-size: 1.3rem}
+  .project p {margin: 8px 0 20px; color: var(--body); line-height: 1.6; font-size: .96rem}
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    margin-top: auto;
+    font-size: .9rem;
+    font-weight: 650;
+  }
+  .launch {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--purple);
+    color: var(--bg);
+    padding: 0 14px;
+    min-height: 42px;
+    border-radius: 9px;
+  }
+  .launch:hover {filter: brightness(1.12)}
+  details {position: relative}
+  summary {cursor: pointer; color: var(--body); padding: 12px 0}
+  summary:hover, details[open] summary {color: var(--purple)}
+  .repositories {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    z-index: 1;
+    width: max-content;
+    padding: 6px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 6px 24px #19142f22;
+  }
+  .repositories :global(ul) {display: block; margin: 0}
+  .repositories :global(a) {display: block; padding: 11px 12px; border-radius: 7px}
+  .repositories :global(a:hover) {background: var(--rail)}
+  @media (min-width: 601px) and (max-width: 1050px) {
+    .projects {grid-template-columns: 1fr}
+    .project {flex-direction: row}
+    .preview {width: 39%; border-radius: 15px 0 0 15px}
+    .preview img {height: 100%}
+  }
+  @media (max-width: 600px) {
+    .projects {grid-template-columns: 1fr; margin-top: 18px; gap: 22px}
+    .description {padding: 18px}
+    .launch {min-height: 44px}
+  }
 </style>
+<script>
+  const menus = document.querySelectorAll<HTMLDetailsElement>('.actions details')
+  document.addEventListener('click', event => {
+    for (const menu of menus) {
+      if (!menu.contains(event.target as Node)) menu.open = false
+    }
+  })
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return
+    for (const menu of menus) {
+      if (!menu.open) continue
+      menu.open = false
+      menu.querySelector('summary')?.focus()
+    }
+  })
+</script>
