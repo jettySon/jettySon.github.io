@@ -158,8 +158,9 @@ aside {
   max-width: 100%;
 }
 .studio img {width: 100%; height: auto; transition: transform .15s steps(2)}
+[data-theme=dark] .studio .moon {filter: drop-shadow(0 0 9px #8874ff38)}
 .studio:is(:hover,:focus-visible) img {transform: translateY(-4px)}
-.brand img {display: none}
+.mobile-profile {display: none}
 .brand {
   align-self: center;
   text-align: center;
@@ -247,7 +248,7 @@ aside nav a[aria-current]::after {
     margin: 0;
     font-size: clamp(1.17rem, 4vw, 1.45rem);
   }
-  .brand img {display: block}
+  .mobile-profile {display: block}
   @media (max-width: 355px) {
     .brand {font-size: 1rem; gap: 4px}
   }

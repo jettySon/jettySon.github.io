@@ -31,9 +31,16 @@ const {title,active='',description='손혜림의 기술 블로그. 예약 시스
   <aside>
     <div class="sidebar-menu">
       <button class="studio" type="button" data-theme-switch aria-label="테마 전환">
-        <img src={url('images/profile.svg')} width="176" height="144" alt="" />
+        <img class="sun" src={url('images/profile.svg')} width="176" height="144" alt="" />
+        <img class="moon" src={url('images/profile-night.svg')} width="176" height="144" alt="" />
       </button>
-      <a class="brand" href={url()}><img src={url('images/profile.svg')} width="44" height="36" alt="" /><span>Hyerim Son<small>Full-stack Developer</small></span></a>
+      <a class="brand" href={url()}>
+        <span class="mobile-profile">
+          <img class="sun" src={url('images/profile.svg')} width="44" height="36" alt="" />
+          <img class="moon" src={url('images/profile-night.svg')} width="44" height="36" alt="" />
+        </span>
+        <span>Hyerim Son<small>Full-stack Developer</small></span>
+      </a>
       <nav aria-label="주 메뉴">
         {navigation.map(([path, label, icon]) => <a href={url(path)} aria-current={active === path ? 'page' : undefined}><PixelIcon name={icon}/><span>{label}</span></a>)}
       </nav>
