@@ -11,7 +11,7 @@ const navigation = [
   ['lab/', '실험실', 'flask'], ['about/', '소개', 'person'], ['saved/', '저장한 글', 'mark']
 ] as const
 interface Props { title: string; active?: string; description?: string }
-const {title,active='',description='손혜림의 기술 블로그. 프로젝트를 만들며 마주친 문제와 해결 과정을 기록합니다.'}=Astro.props
+const {title,active='',description='SHUR 슈르의 기술 블로그. 직접 만든 서비스를 쓰면서 발견한 문제와 화면부터 서버까지 개선한 과정을 기록합니다.'}=Astro.props
 ---
 <!doctype html>
 <html lang="ko">
@@ -19,7 +19,7 @@ const {title,active='',description='손혜림의 기술 블로그. 프로젝트�
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="description" content={description} />
-  <title>{title} · Hyerim Son</title>
+  <title>{title} · SHUR 슈르</title>
   <link rel="icon" href={url('images/chick.svg')} />
   {Astro.site && <link rel="canonical" href={new URL(Astro.url.pathname,Astro.site)} />}
   <script is:inline>
@@ -39,7 +39,7 @@ const {title,active='',description='손혜림의 기술 블로그. 프로젝트�
           <img class="sun" src={url('images/profile.svg')} width="44" height="36" alt="" />
           <img class="moon" src={url('images/profile-night.svg')} width="44" height="36" alt="" />
         </span>
-        <span>Hyerim Son<small>Full-stack Developer</small></span>
+        <span>SHUR 슈르<small>Full-stack Developer</small></span>
       </a>
       <nav aria-label="주 메뉴">
         {navigation.map(([path, label, icon]) => <a href={url(path)} aria-current={active === path ? 'page' : undefined}><PixelIcon name={icon}/><span>{label}</span></a>)}

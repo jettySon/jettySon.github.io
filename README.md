@@ -1,4 +1,4 @@
-# Hyerim Son · 기술 블로그
+# SHUR 슈르 · 기술 블로그
 
 Astro와 TypeScript로 글 목록과 개별 글을 정적 페이지로 생성합니다. 실험실에서 React로 드래그를 처리하고 Three.js로 별을 그립니다. 글은 Markdown 또는 MDX로 관리합니다.
 

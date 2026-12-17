@@ -8,7 +8,8 @@ for(const route of ['','lab/','saved/','projects/','about/']) assert.ok(pages.in
 assert.ok(pages.some(page=>page.startsWith('posts/')))
 for(const page of pages){
   const html=readFileSync('dist/'+page,'utf8')
-  assert.ok(html.includes('Hyerim Son'),page)
+  assert.ok(html.includes(' · SHUR 슈르</title>'),page)
+  assert.match(html,/<a\b[^>]*class="brand"[^>]*>[^]*?SHUR 슈르<small\b/,page)
   for(const [,href] of html.matchAll(/\b(?:href|src)=["'](\/[^"']*)["']/g)){
     if(href.startsWith('//')) continue
     const path=decodeURIComponent(href.split(/[?#]/)[0])
