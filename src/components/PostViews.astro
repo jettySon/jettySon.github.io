@@ -1,0 +1,24 @@
+---
+interface Props { postId: string }
+const { postId } = Astro.props
+const counter = import.meta.env.PUBLIC_VISITOR_COUNTER_URL?.trim()
+const endpoint = counter && new URL(`/views/${encodeURIComponent(postId)}`, counter).href
+---
+
+<span aria-hidden="true">·</span>
+<span data-post-views={endpoint}>조회수 —</span>
+
+<script>
+  import { fetchCounts } from '../lib/visitor-counter'
+
+  const label = document.querySelector<HTMLElement>('[data-post-views]')
+  const endpoint = label?.dataset.postViews
+  if (label && endpoint) {
+    fetchCounts(endpoint)
+      .then(({ views }) => {
+        if (!Number.isSafeInteger(views) || views < 0) throw new Error('조회수 응답 오류')
+        label.textContent = `조회수 ${new Intl.NumberFormat('ko-KR').format(views)}`
+      })
+      .catch(() => { label.setAttribute('aria-label', '조회수를 불러올 수 없음') })
+  }
+</script>

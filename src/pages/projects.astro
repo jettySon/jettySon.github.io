@@ -1,5 +1,35 @@
 ---
 import Blog from '../layouts/Blog.astro'
 import List from '../components/List.astro'
+import ProjectLinks from '../components/ProjectLinks.astro'
+import { projects } from '../lib/projects'
 ---
-<Blog title="프로젝트" active="projects/"><List mode="projects" /></Blog>
+<Blog title="프로젝트" active="projects/">
+  <List mode="projects">
+    <div class="projects">
+      {projects.map(project => (
+        <section class="project">
+          <h2>{project.name}</h2>
+          <p>{project.summary}</p>
+          <ProjectLinks links={project.links} label={`${project.name} 링크`} />
+        </section>
+      ))}
+    </div>
+  </List>
+</Blog>
+
+<style>
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .project {
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  .project h2 {font-size: 1.25rem}
+  .project p {margin-top: 7px; color: var(--body); line-height: 1.55}
+</style>

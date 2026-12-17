@@ -5,4 +5,4 @@ const { post } = Astro.props
 const date = post.data.date.toISOString().slice(0,10)
 const minutes = Math.max(1, Math.ceil((post.body || '').length / 450))
 ---
-<div class="meta"><time datetime={date}>{date.replaceAll('-', '.')}</time><span>·</span>{minutes}분</div>
+<div class="meta"><time datetime={date}>{date.replaceAll('-', '.')}</time><span>·</span>{minutes}분<slot /></div>

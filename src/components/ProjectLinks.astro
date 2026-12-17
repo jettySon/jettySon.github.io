@@ -1,0 +1,20 @@
+---
+import type { ProjectLink } from '../lib/projects'
+interface Props { links: ProjectLink[]; label: string }
+const { links, label } = Astro.props
+---
+
+<ul class="project-links" aria-label={label}>
+  {links.map(link => <li><a class="link" href={link.href}>{link.label}</a></li>)}
+</ul>
+
+<style>
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

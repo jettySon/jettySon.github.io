@@ -7,7 +7,11 @@ const title = {all:'전체 글', projects:'프로젝트',saved:'저장한 글'}[
 const items = (await getPosts()).filter(p => mode !== 'projects' || p.data.category === '프로젝트')
 const tabs = ['전체', '개발 경험', '인터랙션', '프로젝트', '회고']
 ---
-<h1>{title} <span id="count" aria-live="polite">{mode === 'saved' ? '' : items.length}</span></h1>
+<h1>{title} {mode !== 'projects' && <span id="count" aria-live="polite">{mode === 'saved' ? '' : items.length}</span>}</h1>
+{mode === 'projects' && <>
+  <slot />
+  <h2 class="project-posts-title">프로젝트 기록 <span id="count" aria-live="polite">{items.length}</span></h2>
+</>}
 {mode==='all' && <>
   <div id="search-panel" hidden><input type="search" id="q" aria-label="검색어" placeholder="제목, 본문, 카테고리 검색" autocomplete="off" /></div>
   <div class="tabs" role="group" aria-label="카테고리">
@@ -32,6 +36,9 @@ const tabs = ['전체', '개발 경험', '인터랙션', '프로젝트', '회고
     <a class="link" href={url()}>전체 글 보기</a>
   </div>
 </div>
+<style>
+  .project-posts-title { margin: 38px 0 12px }
+</style>
 <script>
   import { readSaved } from '../lib/saved'
   import { matches } from '../lib/filter.mjs'

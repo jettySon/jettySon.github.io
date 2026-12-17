@@ -22,7 +22,7 @@ export class VisitorCounter extends DurableObject {
 
       this.sql.exec(`INSERT INTO visitors (id, last_day) VALUES (?, ?)
         ON CONFLICT (id) DO UPDATE SET last_day = excluded.last_day`, id, today)
-      this.increment(today)
+      if (today) this.increment(today)
       if (!visit) this.increment('total')
     })
   }
@@ -32,8 +32,8 @@ export class VisitorCounter extends DurableObject {
       ON CONFLICT (period) DO UPDATE SET value = value + 1`, period)
   }
 
-  getCounts(id) {
-    const today = koreanDate.format(new Date())
+  getCounts(id, byDay = true) {
+    const today = byDay ? koreanDate.format(new Date()) : ''
     if (id) this.recordVisit(id, today)
     return this.sql.exec(`SELECT
       COALESCE((SELECT value FROM counts WHERE period = ?), 0) AS today,
@@ -43,7 +43,9 @@ export class VisitorCounter extends DurableObject {
 
 export default {
   async fetch(request, env) {
-    if (new URL(request.url).pathname !== '/visits') return new Response(null, { status: 404 })
+    const path = new URL(request.url).pathname
+    const post = /^\/views\/([^/]{1,1024})$/.exec(path)
+    if (path !== '/visits' && !post) return new Response(null, { status: 404 })
     if (request.headers.get('Origin') !== env.BLOG_ORIGIN) return new Response(null, { status: 403 })
 
     const headers = { 'Access-Control-Allow-Origin': env.BLOG_ORIGIN, 'Cache-Control': 'no-store', Vary: 'Origin' }
@@ -54,7 +56,8 @@ export default {
     const id = request.method === 'POST' ? await request.text() : null
     if (id !== null && !browserId.test(id)) return new Response(null, { status: 400, headers })
 
-    const counter = env.VISITS.getByName('blog')
-    return Response.json(await counter.getCounts(id), { headers })
+    const counter = env.VISITS.getByName(post ? `post:${post[1]}` : 'blog')
+    const counts = await counter.getCounts(id, !post)
+    return Response.json(post ? { views: counts.total } : counts, { headers })
   }
 }

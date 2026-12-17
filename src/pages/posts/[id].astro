@@ -4,6 +4,9 @@ import { getPosts, url, postUrl, coverUrl, type Post } from '../../lib/posts'
 import Blog from '../../layouts/Blog.astro'
 import Meta from '../../components/Meta.astro'
 import Icon from '../../components/Icon.astro'
+import PostViews from '../../components/PostViews.astro'
+import ProjectLinks from '../../components/ProjectLinks.astro'
+import { starArchive } from '../../lib/projects'
 export async function getStaticPaths() {
   const posts = await getPosts()
   return posts.map((post,i) => ({
@@ -20,12 +23,12 @@ const { Content } = await render(post)
   <article>
     <h1>{post.data.title}</h1>
     <div class="byline">
-      <Meta post={post} />
+      <Meta post={post}><PostViews postId={post.id} /></Meta>
       <button id="save" class="action" data-id={post.id} aria-pressed="false"><Icon name="mark" /><span>글 저장</span></button>
     </div>
     <img class="cover" src={coverUrl(post)} width="885" height="440" alt="" />
     <Content />
-    {['drag-hint','star-archive'].includes(post.id) && <a class="link" href={url('lab/')}>실험실에서 하늘 지도 움직여 보기</a>}
+    {['drag-hint','star-archive'].includes(post.id) && <ProjectLinks links={starArchive.links} label="별도서관 링크" />}
     <div class="more">
       <a class="link" href={url()}>전체 글 보기</a>
       {next.id !== post.id && <a href={postUrl(next)}>다음 글 · {next.data.title}</a>}
