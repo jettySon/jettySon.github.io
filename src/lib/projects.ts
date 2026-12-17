@@ -7,6 +7,7 @@ export interface ProjectLink {
 
 export const starArchive = {
   name: '별도서관',
+  startedAt: '2026-12-08',
   shortcut: '별도서관',
   preparing: true,
   icon: 'book' as const,
@@ -20,9 +21,11 @@ export const starArchive = {
   ],
 }
 
+// 공개 여부와 관계없이 프로젝트의 첫 커밋 날짜(YYYY-MM-DD) 기준으로 최신순 정렬
 export const projects = [
   {
     name: '리모리 (Remory)',
+    startedAt: '2026-11-11',
     shortcut: '리모리',
     preparing: false,
     icon: 'cards' as const,
@@ -38,6 +41,7 @@ export const projects = [
   },
   {
     name: '지구가 16개라면',
+    startedAt: '2026-11-04',
     shortcut: '지구가 16개라면',
     preparing: false,
     icon: 'planet' as const,
@@ -48,4 +52,4 @@ export const projects = [
     links: [],
   },
   starArchive,
-]
+].sort((a, b) => b.startedAt.localeCompare(a.startedAt))
