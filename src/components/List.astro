@@ -11,7 +11,7 @@ const tabs = ['전체', '개발 경험', '인터랙션', '프로젝트', '회고
 <h1>{title} {mode !== 'projects' && <span id="count" aria-live="polite">{mode === 'saved' ? '' : items.length}</span>}</h1>
 {mode === 'projects' && <>
   <slot />
-  <h2 class="project-posts-title">프로젝트 기록 <span id="count" aria-live="polite">{items.length}</span></h2>
+  <h2 class="project-posts-title">개발 이야기 <span id="count" aria-live="polite">{items.length}</span></h2>
 </>}
 {mode==='all' && <>
   <div id="search-panel" hidden><input type="search" id="q" aria-label="검색어" placeholder="제목, 본문, 카테고리 검색" autocomplete="off" /></div>

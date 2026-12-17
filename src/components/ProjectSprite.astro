@@ -1,0 +1,26 @@
+---
+interface Props { name: 'cards' | 'planet' | 'book' }
+const { name } = Astro.props
+---
+<svg width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges" fill="#372657" aria-hidden="true">
+  {name === 'cards' && <>
+    <path d="M1 3h2V1h11v1h1v11h-2v2H1z"/>
+    <path fill="#cc96f7" d="M4 2h10v10h-1V3H4z"/>
+    <path fill="#fff1d6" d="M2 4h10v10H2z"/>
+    <path fill="#ed5286" d="M4 7h1V6h2v1h1V6h2v1h1v2h-1v1H9v1H8v1H7v-1H6v-1H5V9H4z"/>
+  </>}
+  {name === 'planet' && <>
+    <path d="M1 6h1V4h2V2h2V1h4v1h2v2h2v2h1v4h-1v2h-2v2h-2v1H6v-1H4v-2H2v-2H1z"/>
+    <path fill="#49c9fa" d="M2 6h1V4h2V3h1V2h4v1h1v1h2v2h1v4h-1v2h-2v1h-1v1H6v-1H5v-1H3v-2H2z"/>
+    <path fill="#a4ed59" d="M3 5h2V3h3v3H6v2H3zm7 0h2v1h2v3h-2v2h-2V8H9V6h1zM5 10h4v2H7v1H6v-1H5z"/>
+    <path fill="#ffdc89" d="M0 11h3v-1h3V9h3V8h3V7h2V6h2v2h-2v1h-2v1H9v1H6v1H3v1H0z"/>
+  </>}
+  {name === 'book' && <>
+    <path d="M2 1h12v14H2v-1H1V2h1z"/>
+    <path fill="#9362ee" d="M2 2h11v9H2z"/>
+    <path fill="#cdb3ff" d="M3 2h1v9H3z"/>
+    <path fill="#ffe680" d="M8 3h1v2h1v1h2v1h-2v1H9v2H8V8H7V7H5V6h2V5h1z"/>
+    <path fill="#fff2ca" d="M2 12h11v2H2z"/>
+  </>}
+</svg>
+<style>svg {flex: none}</style>

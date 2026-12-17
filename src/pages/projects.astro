@@ -1,4 +1,5 @@
 ---
+import ProjectSprite from '../components/ProjectSprite.astro'
 import Blog from '../layouts/Blog.astro'
 import List from '../components/List.astro'
 import ProjectLinks from '../components/ProjectLinks.astro'
@@ -7,13 +8,17 @@ import { projects } from '../lib/projects'
 <Blog title="프로젝트" active="projects/">
   <List mode="projects">
     <div class="projects">
-      {projects.map(({ name, preparing, preview, primaryLink, summary, links }) => (
+      {projects.map(({ name, icon, art, preparing, preview, primaryLink, summary, links }) => (
         <section class="project">
-          <a class="preview" href={primaryLink.href} aria-label={name + ' ' + primaryLink.label}>
-            <img src={preview} width="860" height="516" alt="" />
-          </a>
+          <div class="scene">
+            <a class="preview" href={primaryLink.href} aria-label={name + ' ' + primaryLink.label}>
+              <img src={art} width="860" height="516" alt="" />
+              <img src={preview} width="860" height="516" alt={name + ' 미리보기'} hidden />
+            </a>
+            <button type="button" aria-label={name + ' 미리보기 전환'} aria-pressed="false">미리보기</button>
+          </div>
           <div class="description">
-            <h2>{name}{preparing && <span class="project-status">준비 중</span>}</h2>
+            <h2><ProjectSprite name={icon} />{name}{preparing && <span class="project-status">준비 중</span>}</h2>
             <p>{summary}</p>
             <div class="actions">
               <a class="launch" class:list={{ demo: preparing }} href={primaryLink.href}>
@@ -46,50 +51,61 @@ import { projects } from '../lib/projects'
   .project {
     display: flex;
     flex-direction: column;
-    border: 1px solid var(--line);
-    border-radius: 16px;
+    background: var(--bg);
+    box-shadow: var(--frame);
+    padding: 5px;
   }
-  .preview {overflow: hidden; border-radius: 15px 15px 0 0}
-  .preview img {width: 100%; height: auto; aspect-ratio: 5/3; object-fit: cover; transition: transform .25s}
-  .preview:hover img {transform: scale(1.04)}
-  .description {display: flex; flex-direction: column; flex: 1; padding: clamp(14px, 1.4vw, 22px)}
-  .project h2 {display: flex; align-items: center; gap: 10px; font-size: 1.3rem}
-  .project p {margin: 8px 0 20px; color: var(--body); line-height: 1.6; font-size: .96rem}
+  .scene {position: relative; background: var(--rail)}
+  .preview img {width: 100%; height: auto; aspect-ratio: 5/3; object-fit: cover}
+  .scene button {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    background: #251a42e8;
+    color: white;
+    padding: 7px 9px;
+    font: 700 .75rem var(--pixel);
+    box-shadow: inset 0 0 0 1px #ffffff88;
+  }
+  .scene button:hover {background: #572fb1}
+  .description {display: flex; flex-direction: column; flex: 1; padding: clamp(10px, 1vw, 18px)}
+  .project h2 {display: flex; align-items: center; gap: 8px; font: 700 clamp(1rem,1.4vw,1.25rem)/1.5 var(--pixel); letter-spacing: 0}
+  .project p {margin: 9px 0 20px; color: var(--body); line-height: 1.65; font-size: .96rem}
   .actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 14px;
+    gap: 10px;
     margin-top: auto;
-    font-size: .9rem;
-    font-weight: 650;
+    font: 700 .875rem var(--pixel);
   }
-  .launch {
-    display: inline-flex;
+  .launch, summary {
+    display: flex;
     align-items: center;
-    gap: 8px;
-    background: var(--purple);
-    color: var(--bg);
-    padding: 0 14px;
-    min-height: 42px;
-    border-radius: 9px;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 8px;
+    min-height: 38px;
+    box-shadow: var(--key), inset 0 -4px var(--key-base, var(--shade));
+    cursor: pointer;
   }
-  .launch.demo {background: var(--rail); color: var(--purple)}
-  .launch:hover {filter: brightness(1.12)}
+  .launch {flex: 1; background: #7146ce; color: white; --key-base: #4c289a}
+  .launch.demo {background: #ffdc89; color: #432b4c; --key-base: #d69951}
+  summary {background: var(--rail); list-style: none}
+  summary::-webkit-details-marker {display: none}
+  summary::after {content: ''; border: 4px solid transparent; border-top-color: currentColor; margin-top: 5px}
+  .launch:hover, summary:hover {transform: translateY(-2px)}
+  .launch:active, summary:active {transform: translateY(2px)}
   details {position: relative}
-  summary {cursor: pointer; color: var(--body); padding: 12px 0}
-  summary:hover, details[open] summary {color: var(--purple)}
   .repositories {
     position: absolute;
     right: 0;
-    bottom: 100%;
+    bottom: calc(100% + 10px);
     z-index: 1;
     width: max-content;
     padding: 6px;
     background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    box-shadow: 0 6px 24px #19142f22;
+    box-shadow: var(--frame);
   }
   .repositories :global(ul) {display: block; margin: 0}
   .repositories :global(a) {display: block; padding: 11px 12px; border-radius: 7px}
@@ -97,16 +113,26 @@ import { projects } from '../lib/projects'
   @media (min-width: 601px) and (max-width: 1080px) {
     .projects {grid-template-columns: 1fr}
     .project {flex-direction: row}
-    .preview {width: 39%; border-radius: 15px 0 0 15px}
-    .preview img {height: 100%}
+    .scene {width: 40%; align-self: center}
+    .description {padding-left: 20px}
   }
   @media (max-width: 600px) {
     .projects {grid-template-columns: 1fr; margin-top: 18px; gap: 22px}
     .description {padding: 18px}
-    .launch {min-height: 44px}
+    .launch, summary {min-height: 44px}
+    .scene button {min-height: 38px}
   }
 </style>
 <script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.scene button')) {
+    const [art, preview] = button.parentElement!.querySelectorAll('img')
+    button.onclick = () => {
+      art.hidden = !art.hidden
+      preview.hidden = !art.hidden
+      button.setAttribute('aria-pressed', String(art.hidden))
+      button.textContent = art.hidden ? '그림 보기' : '미리보기'
+    }
+  }
   const menus = document.querySelectorAll<HTMLDetailsElement>('.actions details')
   document.addEventListener('click', event => {
     for (const menu of menus) {

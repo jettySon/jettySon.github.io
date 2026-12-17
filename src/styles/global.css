@@ -242,7 +242,7 @@ aside nav a[aria-current]::after {
 @media (min-width: 851px) and (max-height: 840px) {
   aside {padding-block: 14px}
   .studio {max-width: 27vh}
-  .brand {margin-top: 12px}
+  .brand {margin-top: 18px}
   aside nav {margin-top: 16px; padding-top: 12px; gap: 3px}
 }
 @media (max-width: 850px) {
@@ -292,4 +292,52 @@ aside nav a[aria-current]::after {
   aside nav {gap: 0; margin-inline: -2vw}
   aside nav a {flex-direction: column; gap: 4px; min-height: 64px; padding-bottom: 6px; font-size: .875rem}
   aside nav svg {width: 20px; height: 20px}
+}
+
+/* 픽셀 작업실 */
+@font-face {
+  font-family: Galmuri;
+  src: url('/fonts/Galmuri11-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  --pixel: Galmuri, monospace;
+  --outline: #423058;
+  --shade: #c4abef;
+  --frame: -2px 0 var(--outline), 2px 0 var(--outline), 0 -2px var(--outline),
+    0 2px var(--outline), 0 6px var(--shade), 0 8px var(--outline),
+    -2px 4px var(--outline), 2px 4px var(--outline);
+  --key: -2px 0 var(--outline), 2px 0 var(--outline), 0 -2px var(--outline),
+    0 2px var(--outline), inset 0 2px #ffffff45;
+}
+:root[data-theme=dark] {--outline: #af96de; --shade: #503d78}
+.brand, aside nav a, .project-shortcuts, .visitor-counts, .project-status,
+main > h1, main > h1:has(+ #search-panel), #count, .project-posts-title, .tabs button, .category {
+  font-family: var(--pixel);
+  letter-spacing: 0;
+}
+main > h1 {text-shadow: 3px 3px var(--selected)}
+.brand small {font-family: system-ui,sans-serif}
+aside, .sidebar-menu {
+  background-color: var(--rail);
+  background-image: radial-gradient(var(--rule) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+.studio, .art {box-shadow: var(--frame); border: 4px solid var(--bg); border-radius: 0}
+.studio img, aside nav a, .project-status {border-radius: 0}
+.project-status {box-shadow: 0 0 0 1px #b77723; padding: 2px 5px}
+aside nav {border-top-style: dashed}
+.project-shortcuts a:hover svg {transform: translateY(-2px)}
+@media (min-width: 851px) {
+  aside {border-right: 2px solid var(--shade)}
+  aside nav a[aria-current] {box-shadow: var(--key), inset 0 -4px var(--shade); background: var(--bg)}
+}
+@media (max-width: 850px) {
+  .sidebar-menu {border-bottom: 2px solid var(--shade)}
+  aside nav {border: none}
+}
+@media (max-width: 420px) {
+  aside nav a {font-size: clamp(.69rem,3.3vw,.875rem)}
+  .tabs button {font-size: clamp(.72rem,3.45vw,.88rem)}
 }
