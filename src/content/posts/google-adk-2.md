@@ -4,7 +4,7 @@ seoTitle: "Google ADK 2.0이란? AI 에이전트와 그래프 워크플로 Java 
 tags: [Google ADK, AI 에이전트, Java, Gemini, 함수 호출, 워크플로, 리모리]
 category: "개발 경험"
 summary: "구글 ADK(Agent Development Kit)로 AI 에이전트를 만드는 원리를 알아본다. 복습 앱을 예로 챗봇과 에이전트의 차이, 함수 호출 과정, Java용 ADK 2.0의 그래프 분기와 사용자 승인을 살펴본다."
-cover: "book"
+cover: "google-adk-2"
 date: "2026-12-18T09:04:31+09:00"
 ---
 

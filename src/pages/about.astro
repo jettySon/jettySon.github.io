@@ -5,14 +5,60 @@ import { url } from '../lib/posts'
 <Blog title="소개" active="about/" description="풀스택 개발자 SHUR 슈르입니다. 암기장 리모리와 MBTI 웹 콘텐츠 ‘지구가 16개라면’을 만든 계기와 블로그에 쓰는 이야기를 소개합니다.">
   <h1>소개</h1>
   <article class="intro">
-    <h2>안녕하세요, 슈르(SHUR)입니다.</h2>
-    <p>예약 시스템과 학습 관리 서비스를 개발하고 운영하는 풀스택 개발자입니다. 주로 Java와 Spring Boot로 서버를 만들고, Vue와 React로 화면을 구현합니다.</p>
-    <h2>제가 만드는 것들</h2>
-    <p>자격증 공부를 하다가 암기장 앱에 카드를 한꺼번에 등록하려는데, 어디에 뭘 적어야 하는지부터 막혔습니다. 저처럼 처음 쓰는 사람도 쉽게 시작할 수 있는 암기장을 만들고 싶었습니다. 그렇게 만든 게 <a class="link" href={url('posts/remory-start/')}>리모리</a>입니다.</p>
-    <p>가끔은 릴스 하나로 프로젝트가 시작되기도 합니다. INFP만 사는 세상을 그린 영상을 보고 ‘내 MBTI만 모여 살면 어떨까?’ 궁금해서 <a class="link" href={url('posts/mbti-world/')}>지구가 16개라면</a>을 만들었습니다.</p>
-    <h2>이 블로그에 쓰는 이야기</h2>
-    <p>리모리에서 ‘1장’이라고 적힌 버튼을 ‘복습하기’로 바꾸다가 문득 궁금해졌습니다. 영어 단어와 자격증 문제를 서로 다른 덱에 저장해 두면, 이 버튼을 눌렀을 때 어느 쪽이 나올까?</p>
-    <p>확인해 보니 그날 복습할 카드가 두 덱에 모두 있으면 문제가 섞여 나왔습니다. 결국 <a class="link" href={url('posts/remory-design/')}>공부할 덱을 먼저 고르도록</a> 바꿨습니다. 이렇게 직접 써 보며 발견한 문제와 그걸 해결하려고 화면과 코드를 어떻게 고쳤는지 기록합니다.</p>
-    <a class="link" href={url('projects/')}>프로젝트 둘러보기 →</a>
+    <h2><img src={url('images/chick.svg')} width="32" height="32" alt="" />안녕하세요. 슈르입니다</h2>
+    <p>예약 시스템이랑 학습 관리 서비스를 개발하고 운영하는 풀스택 개발자입니다. 주로 Java와 Spring Boot로 서버를 만들고, 화면은 Vue랑 React로 만들어요.</p>
+    <p>최근에 만든 것들을 쭉 적어 봤는데요. 자격증 공부를 하다가 암기장을 만들고, 릴스를 보다가 MBTI 사이트를 만들었네요. ㅋㅋ</p>
+    <h2><img src={url('images/about/earth.svg')} width="32" height="32" alt="" />저랑 같은 MBTI끼리 일하면 어떨까요?</h2>
+    <p>릴스를 보다가 INFP만 사는 세상을 그린 영상을 봤어요. 보고 나니까 제 MBTI도 궁금하더라구요.</p>
+    <p>팀장님도 저랑 같은 MBTI고 옆자리 동료도, 새로 들어온 신입도 다 저랑 같은 MBTI면 일하기 편할까요? 아니면 다들 똑같은 일을 미루고 있을까요? ㅋㅋ</p>
+    <p>처음엔 제 것만 궁금했는데 이왕 만드는 거 다른 유형도 볼 수 있게 만들었어요. 그렇게 지구가 16개가 됐습니다.</p>
+    <p><a class="link" href="https://mbti-world.sonjetty.workers.dev/">지구가 16개라면</a>에서 본인 MBTI랑 친구 MBTI를 골라 보세요. 갑자기 정전이 났을 때 누가 차단기를 보러 갈지 비교해 볼 수 있어요.</p>
+    <h2><img src={url('images/about/cards.svg')} width="32" height="32" alt="" />분명 자격증 공부를 하려고 했는데…</h2>
+    <p>암기장 앱을 몇 개 써 봤어요. 문제를 한꺼번에 등록할 수 있다길래 엑셀을 열었는데, 첫 칸부터 뭘 적어야 할지 모르겠더라구요. 그리고 솔직히 매일 쓸 건데 좀 예뻤으면 좋겠고요. ㅎㅎ</p>
+    <p>그래서 그냥 제가 만들어서 쓰기로 했어요. 그렇게 만든 게 <a class="link" href="https://remory.kr/">리모리</a>입니다. 객관식 문제를 등록하고 싶으면 객관식 양식을 내려받아서 예시 두 줄만 보고 따라 적을 수 있게 해 뒀어요.</p>
+    <p>분명 문제를 풀려고 앉았는데 어느새 엑셀 양식을 만들고 있더라구요.</p>
+    <h2><img src={url('images/about/star.svg')} width="32" height="32" alt="" />요즘은 별도 보고 있어요</h2>
+    <p><a class="link" href={url('projects/')}>별도서관</a>이라는 서비스도 만들고 있어요. 태어난 날의 별자리랑 타로 카드를 같이 보면 어떨까 싶어서 시작했는데, 어쩌다 보니 태어났을 때 달이 어디에 있었는지까지 계산하고 있습니다. 지금은 하늘 지도만 공개해 뒀어요.</p>
+    <h2><img src={url('images/about/laptop.svg')} width="32" height="32" alt="" />주로 쓰는 기술</h2>
+    <p><strong>서버</strong></p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      <img src="https://img.shields.io/badge/Java-BA4925?style=flat-square&amp;logo=openjdk&amp;logoColor=white" alt="Java" height="20" />
+      <img src="https://img.shields.io/badge/Spring_Boot-477B23?style=flat-square&amp;logo=springboot&amp;logoColor=white" alt="Spring Boot" height="20" />
+      <img src="https://img.shields.io/badge/MySQL-336791?style=flat-square&amp;logo=mysql&amp;logoColor=white" alt="MySQL" height="20" />
+    </div>
+    <p><strong>화면</strong></p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&amp;logo=javascript&amp;logoColor=black" alt="JavaScript" height="20" />
+      <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&amp;logo=typescript&amp;logoColor=white" alt="TypeScript" height="20" />
+      <img src="https://img.shields.io/badge/Vue.js-25765A?style=flat-square&amp;logo=vuedotjs&amp;logoColor=white" alt="Vue.js" height="20" />
+      <img src="https://img.shields.io/badge/React-20232A?style=flat-square&amp;logo=react&amp;logoColor=white" alt="React" height="20" />
+      <img src="https://img.shields.io/badge/Astro-492679?style=flat-square&amp;logo=astro&amp;logoColor=white" alt="Astro" height="20" />
+      <img src="https://img.shields.io/badge/Three.js-222222?style=flat-square&amp;logo=threedotjs&amp;logoColor=white" alt="Three.js" height="20" />
+    </div>
+    <p><strong>개발과 배포</strong></p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      <img src="https://img.shields.io/badge/Git-C53C22?style=flat-square&amp;logo=git&amp;logoColor=white" alt="Git" height="20" />
+      <img src="https://img.shields.io/badge/GitHub-181717?style=flat-square&amp;logo=github&amp;logoColor=white" alt="GitHub" height="20" />
+      <img src="https://img.shields.io/badge/Docker-146CB5?style=flat-square&amp;logo=docker&amp;logoColor=white" alt="Docker" height="20" />
+      <img src="https://img.shields.io/badge/Vite-654FC4?style=flat-square&amp;logo=vite&amp;logoColor=white" alt="Vite" height="20" />
+      <img src="https://img.shields.io/badge/Cloudflare_Workers-B74A08?style=flat-square&amp;logo=cloudflare&amp;logoColor=white" alt="Cloudflare Workers" height="20" />
+    </div>
+    <h2><img src={url('images/about/journal.svg')} width="32" height="32" alt="" />블로그에는</h2>
+    <p>‘이거 전에 어떻게 해결했더라?’ 하고 또 검색할 때가 있어요. 다음엔 제 블로그에서 찾으려고요. ㅎㅎ</p>
+    <p>개발하면서 삽질했던 얘기랑 직접 만든 걸 쓰다가 불편해서 다시 고친 얘기를 주로 씁니다. 이 블로그도 Astro랑 TypeScript로 직접 만들었어요.</p>
+    <p>놀러 와 주셔서 감사합니다 :)</p>
+    <p><a class="link" href={url('projects/')}>프로젝트 둘러보기</a> · <a class="link" href="https://github.com/jettySon">GitHub</a></p>
   </article>
 </Blog>
+
+<style>
+  .intro h2 {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45em;
+  }
+  .intro h2 img {
+    flex: none;
+    margin-top: max(0px, calc(0.675em - 16px));
+  }
+</style>
