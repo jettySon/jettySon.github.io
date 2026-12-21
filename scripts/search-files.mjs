@@ -35,7 +35,8 @@ export default function searchFiles() {
         const locations = [], articles = [], covers = new Set()
         for (const file of await readdir(root, { recursive: true })) {
           if (!file.endsWith('index.html')) continue
-          const nodes = [...walk(parse(await readFile(join(root, file), 'utf8')))]
+          const document = parse(await readFile(join(root, file), 'utf8'))
+          const nodes = [...walk(document)]
           const meta = key => attr(nodes.find(n => attr(n,'name') === key) ?? {}, 'content')
           const canonical = attr(nodes.find(n => attr(n,'rel') === 'canonical') ?? {}, 'href')
           if (!canonical || meta('robots')?.includes('noindex')) continue
@@ -44,6 +45,21 @@ export default function searchFiles() {
           const image = nodes.find(n => attr(n,'property') === 'og:image')
           if (image) covers.add(new URL(attr(image,'content')).pathname.split('/').pop().replace(/\.jpg$/, ''))
           const body = nodes.find(n => attr(n,'data-feed-body') !== undefined)
+          // Preserve column names when narrow layouts stack the cells.
+          if (body) {
+            const tables = [...walk(body)].filter(n => n.tagName === 'table')
+            for (const table of tables) {
+              const labels = [...walk(table)].filter(n => n.tagName === 'th')
+                .map(th => [...walk(th)].map(n => n.value ?? '').join('').trim())
+              for (const row of walk(table)) {
+                if (row.tagName !== 'tr') continue
+                const cells = row.childNodes.filter(n => n.tagName === 'td')
+                if (cells.length !== labels.length) continue
+                cells.forEach((cell,i) => cell.attrs.push({ name:'data-label', value:labels[i] }))
+              }
+            }
+            if (tables.length) await writeFile(join(root,file), serialize(document))
+          }
           if (!body) continue
           const schema = nodes.find(n => attr(n,'type') === 'application/ld+json')
           const data = JSON.parse(schema.childNodes[0].value)

@@ -325,25 +325,29 @@ aside nav {border-top-style: dashed}
   .tabs button {font-size: clamp(.72rem,3.45vw,.88rem)}
 }
 
-/* Dot 국내 지원 비교표 */
-.dot-guide{container-type:inline-size}
-.dot-guide table:first-of-type{
+/* Article tables */
+[data-feed-body]:has(table){container-type:inline-size}
+[data-feed-body] table{
   width:100%;margin:1.5rem 0;border-spacing:0;
   color:var(--body);line-height:1.65;text-align:left
 }
-.dot-guide table:first-of-type :is(th,td){padding:14px 16px;border-bottom:1px solid var(--line)}
-.dot-guide table:first-of-type th{background:var(--rail);color:var(--ink)}
-.dot-guide table:first-of-type td:first-child{color:var(--ink);font-weight:650}
-.dot-guide table:first-of-type td:nth-child(2){color:var(--purple);font-weight:600;white-space:nowrap}
+[data-feed-body] table :is(th,td){padding:14px 16px;border-bottom:1px solid var(--line)}
+[data-feed-body] th{background:var(--rail);color:var(--ink);text-align:left}
+[data-feed-body] td:first-child{color:var(--ink);font-weight:650}
+.dot-guide table:first-of-type td:nth-child(2){color:var(--purple);font-weight:600}
 @container (max-width: 640px){
-  .dot-guide table:first-of-type thead{
+  [data-feed-body] table:has(td[data-label]) thead{
     position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)
   }
-  .dot-guide table:first-of-type tbody{display:block;border-top:1px solid var(--line)}
-  .dot-guide table:first-of-type tr{
-    display:grid;grid-template-columns:1fr auto;gap:6px 12px;
-    padding:16px 0;border-bottom:1px solid var(--line)
+  [data-feed-body] table:has(td[data-label]) tbody{display:block;border-top:1px solid var(--line)}
+  [data-feed-body] tbody tr:has(td[data-label]){
+    display:grid;gap:8px;padding:16px 0;border-bottom:1px solid var(--line)
   }
-  .dot-guide table:first-of-type td{padding:0;border:0}
-  .dot-guide table:first-of-type td:last-child{grid-column:1/-1}
+  [data-feed-body] table td[data-label]{padding:0;border:0}
+  [data-feed-body] td[data-label]:not(:first-child){
+    display:grid;grid-template-columns:6em 1fr;gap:10px
+  }
+  [data-feed-body] td[data-label]:not(:first-child)::before{
+    content:attr(data-label);color:var(--purple);font-size:.92em;font-weight:600
+  }
 }
