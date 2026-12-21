@@ -22,6 +22,10 @@ i,svg,img{display:block}
 ::selection{background:#d9ccff;color:#1c1537}
 .skip{position:fixed;top:-100px;left:1rem;z-index:10;padding:12px;background:var(--bg)}
 .skip:focus{top:8px}
+:lang(en) body, :lang(en) article p, :lang(en) .text p {letter-spacing:normal}
+.language{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--purple);font:700 .875rem var(--pixel);letter-spacing:0}
+.language svg{width:19px;height:19px}
+.language:hover{text-decoration:underline;text-underline-offset:4px}
 .icon svg{width:1.38em;height:1.38em}
 .icon:hover,.tabs button:hover,.row:hover h2,.more a:hover{color:var(--purple)}
 .shell{margin-left:var(--side);padding:clamp(34px,4.8vh,64px) var(--gap) 64px;max-width:1310px;position:relative}
@@ -30,7 +34,7 @@ main:focus{outline:none}
 .tools{display:flex;gap:clamp(8px,1.2vw,24px);position:absolute;right:calc(var(--gap) - 6px);top:clamp(34px,4.8vh,64px);height:clamp(45px,4vw,64px);align-items:center}
 .icon{display:grid;place-items:center;width:44px;height:44px;font-size:clamp(1.2rem,1.55vw,1.55rem);border-radius:50%}
 .icon:hover{background:var(--rail)}
-h1{font-size:clamp(2.25rem,3.5vw,3.25rem);line-height:1.2;letter-spacing:-.055em;font-weight:800;padding-right:110px}
+h1{font-size:clamp(2.25rem,3.5vw,3.25rem);line-height:1.2;letter-spacing:-.055em;font-weight:800;padding-right:clamp(220px,18vw,260px)}
 h1:has(+ #search-panel){font-size:clamp(1.75rem,2.55vw,2.375rem);font-weight:750;letter-spacing:-.045em}
 @media(min-width:851px){
   h1:has(+ #search-panel){line-height:clamp(45px,4vw,64px)}
@@ -60,7 +64,7 @@ h2{font-size:clamp(1.4rem,2.03vw,2rem);line-height:1.35;letter-spacing:-.047em;f
 .empty a{display:block;margin-top:1rem}
 .link,.crumb a{font-weight:660;color:var(--purple)}
 .link:hover,.crumb a:hover{text-decoration:underline;text-underline-offset:5px}
-.crumb{line-height:44px;color:var(--muted);padding-right:108px;word-spacing:.2em}
+.crumb{line-height:44px;color:var(--muted);padding-right:clamp(220px,18vw,260px);word-spacing:.2em}
 article{max-width:760px;margin:clamp(36px,5vw,84px) auto}
 article h1{padding-right:0;font-size:clamp(1.95rem,2.9vw,2.8rem)}
 .byline,.controls,.more{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:20px 0 28px}
@@ -91,6 +95,11 @@ article p{color:var(--body);font-size:1.125rem;letter-spacing:-.02em;line-height
 }
 @media(max-width:600px){
   .tools{top:15px}
+  .language{font-size:.8rem;gap:4px}
+  .language svg{width:16px;height:16px}
+  html:lang(en) .tabs{flex-wrap:wrap;gap:10px}
+  html:lang(en) .tabs button{font-size:clamp(.7rem,3.2vw,.94rem)}
+  html:lang(en) .meta{gap:6px;font-size:.84rem}
   .icon{font-size:1.05rem}
   .shell{padding-top:24px}
   h1{font-size:1.95rem}
@@ -321,6 +330,10 @@ aside nav {border-top-style: dashed}
   aside nav {border: none}
 }
 @media (max-width: 420px) {
+  .tools{gap:0}
+  .tools .icon{width:38px}
+  .language svg{display:none}
+  .brand{font-size:clamp(.9rem,4.3vw,1.1rem)}
   aside nav a {font-size: clamp(.69rem,3.3vw,.875rem)}
   .tabs button {font-size: clamp(.72rem,3.45vw,.88rem)}
 }

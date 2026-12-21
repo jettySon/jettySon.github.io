@@ -1,22 +1,24 @@
 ---
-import { getPosts, coverUrl, postTags, postUrl, url } from '../lib/posts'
+import { locale, categories } from '../lib/i18n'
+import { getPosts, coverUrl, postTags, postUrl, categoryName } from '../lib/posts'
 import Meta from './Meta.astro'
 import PostViews from './PostViews.astro'
 interface Props { mode?: 'all' | 'projects' | 'saved' }
 const { mode = 'all' } = Astro.props
-const title = {all:'전체 글', projects:'프로젝트',saved:'저장한 글'}[mode]
-const items = (await getPosts()).filter(p => mode !== 'projects' || p.data.category === '프로젝트')
-const tabs = ['전체', '개발 경험', '인터랙션', '프로젝트', '회고']
+const { en, t, page } = locale(Astro.params.lang)
+const title = {all:t('전체 글','All posts'), projects:t('프로젝트','Projects'),saved:t('저장한 글','Saved posts')}[mode]
+const items = (await getPosts(en)).filter(p => mode !== 'projects' || p.data.category === '프로젝트')
+const tabs = Object.entries(categories)
 ---
 <h1>{title} {mode !== 'projects' && <span id="count" aria-live="polite">{mode === 'saved' ? '' : items.length}</span>}</h1>
 {mode === 'projects' && <>
   <slot />
-  <h2 class="project-posts-title">개발 이야기 <span id="count" aria-live="polite">{items.length}</span></h2>
+  <h2 class="project-posts-title">{t('개발 이야기','Behind the projects')} <span id="count" aria-live="polite">{items.length}</span></h2>
 </>}
 {mode==='all' && <>
-  <div id="search-panel" hidden><input type="search" id="q" aria-label="검색어" placeholder="제목, 본문, 카테고리 검색" autocomplete="off" /></div>
-  <div class="tabs" role="group" aria-label="카테고리">
-    {tabs.map((tab,i) => <button aria-pressed={i===0}>{tab}</button>)}
+  <div id="search-panel" hidden><input type="search" id="q" aria-label={t('검색어','Search terms')} placeholder={t('제목, 본문, 카테고리 검색','Search titles, posts and categories')} autocomplete="off" /></div>
+  <div class="tabs" role="group" aria-label={t('카테고리','Categories')}>
+    {tabs.map(([tab,label],i) => <button data-category={tab} aria-pressed={i===0}>{t(tab,label)}</button>)}
   </div>
 </>}
 <div id="list" data-mode={mode}>
@@ -24,7 +26,7 @@ const tabs = ['전체', '개발 경험', '인터랙션', '프로젝트', '회고
     <a class="row" href={postUrl(post)} data-id={post.id} data-category={post.data.category}
       data-tags={postTags(post).join(' ')} data-body={mode==='all' ? post.body : undefined} hidden={mode==='saved'}>
       <div class="text">
-        <div class="category">{post.data.category}{post.data.series && ` · ${post.data.series.name} ${post.data.series.part}편`}</div>
+        <div class="category">{categoryName(post)}{post.data.series && ` · ${post.data.series.name} ${en ? 'Part ' + post.data.series.part : post.data.series.part + '편'}`}</div>
         <h2>{post.data.title}</h2><p>{post.data.summary}</p>
         <Meta post={post}>{mode === 'all' && <PostViews postId={post.id} />}</Meta>
       </div>
@@ -34,8 +36,8 @@ const tabs = ['전체', '개발 경험', '인터랙션', '프로젝트', '회고
     </a>
   ))}
   <div class="empty" hidden={items.length>0}>
-    {mode==='saved' ? '글을 읽다가 북마크를 누르면 여기에 모아 볼 수 있어요.' : '조건에 맞는 글이 없어요.'}
-    <a class="link" href={url()}>전체 글 보기</a>
+    {mode==='saved' ? t('글을 읽다가 북마크를 누르면 여기에 모아 볼 수 있어요.', 'Bookmark a post to find it here.') : t('조건에 맞는 글이 없어요.', 'No matching posts.')}
+    <a class="link" href={page()}>{t('전체 글 보기','View all posts')}</a>
   </div>
 </div>
 <style>
@@ -44,6 +46,7 @@ const tabs = ['전체', '개발 경험', '인터랙션', '프로젝트', '회고
 <script>
   import { readSaved } from '../lib/saved'
   import { matches } from '../lib/filter.mjs'
+  const en = document.documentElement.lang === 'en'
   const list = document.querySelector<HTMLElement>('#list')!
   const rows = Array.from(list.querySelectorAll<HTMLElement>('.row'), row => {
     const content = row.querySelector('.text')?.cloneNode(true) as HTMLElement | undefined
@@ -67,7 +70,7 @@ const tabs = ['전체', '개발 경험', '인터랙션', '프로젝트', '회고
     document.querySelector<HTMLElement>('.empty')!.hidden = total > 0
   }
   for (const tab of tabs) tab.onclick = () => {
-    category = tab.textContent!.trim()
+    category = tab.dataset.category!
     for(const other of tabs) other.setAttribute('aria-pressed',String(tab===other))
     update()
   }
@@ -75,7 +78,7 @@ const tabs = ['전체', '개발 경험', '인터랙션', '프로젝트', '회고
     const show = (open: boolean) => {
       panel.hidden = !open
       search.setAttribute('aria-expanded',String(open))
-      search.setAttribute('aria-label',open ? '검색 닫기' : '글 검색')
+      search.setAttribute('aria-label',open ? (en ? 'Close search' : '검색 닫기') : (en ? 'Search posts' : '글 검색'))
       if(open) input.focus()
       else { input.value=''; update(); search.focus() }
     }

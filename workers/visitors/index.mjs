@@ -56,10 +56,16 @@ export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname
     const post = /^\/views\/([^/]{1,1024})$/.exec(path)
-    if (path !== '/visits' && !post) return new Response(null, { status: 404 })
+    if (path !== '/visits' && path !== '/language' && !post) return new Response(null, { status: 404 })
     if (request.headers.get('Origin') !== env.BLOG_ORIGIN) return new Response(null, { status: 403 })
 
     const headers = { 'Access-Control-Allow-Origin': env.BLOG_ORIGIN, 'Cache-Control': 'no-store', Vary: 'Origin' }
+    if (path === '/language') {
+      if (request.method !== 'GET') return new Response(null, { status: 405, headers: { ...headers, Allow: 'GET' } })
+      const country = request.cf?.country
+      const known = /^[A-Z]{2}$/.test(country) && country !== 'XX'
+      return Response.json({ language: known ? (country === 'KR' ? 'ko' : 'en') : null }, { headers })
+    }
     if (request.method !== 'GET' && request.method !== 'POST') {
       return new Response(null, { status: 405, headers: { ...headers, Allow: 'GET, POST' } })
     }

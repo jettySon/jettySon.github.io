@@ -4,21 +4,25 @@ import { pagesConfig } from '../src/lib/pages.mjs'
 
 const {base}=pagesConfig(process.env.GITHUB_REPOSITORY)
 const pages=readdirSync('dist',{recursive:true}).filter(p=>p.endsWith('.html'))
-for(const route of ['','lab/','saved/','projects/','about/']) assert.ok(pages.includes(route+'index.html'),route)
+for(const route of ['','lab/','saved/','projects/','about/'].flatMap(path=>[path,'en/'+path])) assert.ok(pages.includes(route+'index.html'),route)
 assert.ok(pages.some(page=>page.startsWith('posts/')))
 for(const page of pages){
   const html=readFileSync('dist/'+page,'utf8')
   assert.ok(html.includes(' · SHUR 슈르</title>'),page)
   assert.match(html,/<a\b[^>]*class="brand"[^>]*>[^]*?SHUR 슈르<small\b/,page)
-  for(const [,href] of html.matchAll(/\b(?:href|src)=["'](\/[^"']*)["']/g)){
+  for(const [,href] of html.matchAll(/\b(?:href|src)=["']([/.#][^"']*)["']/g)){
     if(href.startsWith('//')) continue
-    const path=decodeURIComponent(href.split(/[?#]/)[0])
+    if(href.startsWith('#')) {
+      assert.ok(html.includes('id="'+decodeURIComponent(href.slice(1))+'"'),page+' missing '+href)
+      continue
+    }
+    const path=decodeURIComponent(new URL(href, 'https://example.org'+base+page).pathname)
     assert.ok(path.startsWith(base),page+' has a link outside '+base+' '+path)
     assert.ok(existsSync('dist/'+path.slice(base.length)+(path.endsWith('/')?'index.html':'')),page+' missing '+path)
   }
 }
 console.log('Checked '+pages.length+' HTML files under '+base)
-for(const page of ['index.html','projects/index.html','saved/index.html']){
+for(const page of ['index.html','projects/index.html','saved/index.html'].flatMap(path=>[path,'en/'+path])){
   const html=readFileSync('dist/'+page,'utf8')
   const times=Array.from(html.matchAll(/<a class="row"[^>]*>[\s\S]*?<time datetime="([^"]+)"/g),m=>Date.parse(m[1]))
   assert.ok(times.length>0,page)
@@ -28,24 +32,36 @@ for(const page of ['index.html','projects/index.html','saved/index.html']){
 const site = pagesConfig(process.env.GITHUB_REPOSITORY).site ?? 'https://jettyson.github.io'
 const home = new URL(base,site)
 const sitemap = readFileSync('dist/sitemap.xml','utf8')
-const rss = readFileSync('dist/rss.xml','utf8')
 const links = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1])
-const posts = []
+const posts = { ko: [], en: [] }
 assert.ok(readFileSync('dist/robots.txt','utf8').includes('Sitemap: '+home+'sitemap.xml'))
-assert.equal(links.length, pages.length-1)
+assert.equal(links.length, pages.length-2)
 for(const page of pages){
   const html = readFileSync('dist/'+page,'utf8')
   const canonical = new URL(page.replace(/index\.html$/,''),home).href
+  const en = page.startsWith('en/')
+  const lang = en ? 'en' : 'ko'
+  const route = page.replace(/^en\//,'')
+  const path = route.replace(/index\.html$/,'')
+  assert.ok(html.includes('<html lang="'+lang+'"'), page)
+  assert.ok(html.includes('hreflang="ko" href="'+new URL(path,home).href+'"'),page)
+  assert.ok(pages.includes(en ? route : 'en/'+route), 'Missing translation for '+page)
+  assert.ok(html.includes('hreflang="en" href="'+new URL('en/'+path,home).href+'"'),page)
+  const other = base+(en ? '' : 'en/')+path
+  assert.ok(html.includes('class="language" href="'+other+'"'), page)
+  assert.equal(html.includes('data-english="'+other+'"'),!en,page)
   assert.ok(html.includes('rel="canonical" href="'+canonical+'"'),page)
   assert.ok(html.includes('property="og:url" content="'+canonical+'"'),page)
   assert.ok(html.includes('name="twitter:card" content="summary_large_image"'),page)
   const image = html.match(/property="og:image" content="([^"]+)"/)?.[1]
   assert.ok(image?.startsWith(home+'share/') && existsSync('dist/'+image.slice(home.href.length)),page)
-  assert.equal(links.includes(canonical),page !== 'saved/index.html',page)
-  assert.equal(html.includes('content="noindex,follow"'),page === 'saved/index.html',page)
+  assert.equal(links.includes(canonical),route !== 'saved/index.html',page)
+  assert.equal(html.includes('content="noindex,follow"'),route === 'saved/index.html',page)
   const data = JSON.parse(html.match(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/s)[1])
   assert.equal(data.url,canonical,page)
-  if(!page.startsWith('posts/')) continue
+  if(!route.startsWith('posts/')) continue
+  assert.equal(data.inLanguage,en ? 'en' : 'ko-KR',page)
+  assert.ok(html.includes('data-feed-body'),page)
   assert.equal(data['@type'],'BlogPosting')
   const listing = readFileSync('dist/'+(page.startsWith('en/') ? 'en/' : '')+'index.html','utf8')
   assert.ok(listing.includes('href="'+new URL(canonical).pathname+'"'),page+' missing from homepage')
@@ -53,10 +69,15 @@ for(const page of pages){
   assert.doesNotMatch(html,/<meta name="robots" content="[^"]*noindex/i,page)
   assert.ok(data.headline && data.author.name && data.keywords.length && data.image === image,page)
   assert.ok(Number.isFinite(Date.parse(data.datePublished)),page)
-  posts.push(canonical)
+  posts[lang].push(canonical)
 }
-const guids = [...rss.matchAll(/<guid>([^<]+)<\/guid>/g)].map(m=>m[1])
-assert.equal(new Set(guids).size,Math.min(posts.length,20))
-assert.ok(guids.every(guid=>posts.includes(guid)))
-assert.ok(!rss.includes('&lt;script') && Buffer.byteLength(rss)<10_000_000)
-console.log('Verified '+links.length+' sitemap URLs and '+guids.length+' RSS items')
+for (const [lang, urls] of Object.entries(posts)) {
+  const rss = readFileSync(lang === 'en' ? 'dist/en/rss.xml' : 'dist/rss.xml','utf8')
+  const guids = [...rss.matchAll(/<guid>([^<]+)<\/guid>/g)].map(m=>m[1])
+  assert.ok(rss.includes('<language>'+lang+'</language>'))
+  assert.equal(new Set(guids).size,Math.min(urls.length,20))
+  assert.ok(guids.every(guid=>urls.includes(guid)))
+  assert.ok(!rss.includes('&lt;script') && Buffer.byteLength(rss)<10_000_000)
+  console.log('Verified '+guids.length+' '+lang+' RSS items')
+}
+console.log('Verified '+links.length+' sitemap URLs')

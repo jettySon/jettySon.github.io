@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-export default function Sky({ image }: { image: string }) {
+export default function Sky({ image, en }: { image: string; en: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const drag = useRef<{ id:number; x:number; initial:number } | null>(null)
   const draw = useRef<((value:number)=>void) | null>(null)
@@ -60,7 +60,7 @@ export default function Sky({ image }: { image: string }) {
     setMoved(true)
   }
   return <>
-    <div id="sky" role="slider" aria-label="하늘 지도 위치" aria-valuemin={0} aria-valuemax={100}
+    <div id="sky" role="slider" aria-label={en ? 'Sky map position' : '하늘 지도 위치'} aria-valuemin={0} aria-valuemax={100}
       aria-valuenow={Math.round(position)} tabIndex={0}
       style={{backgroundImage:'url('+image+')',backgroundPosition:position+'% center'}}
       onPointerDown={event=>{
@@ -81,11 +81,11 @@ export default function Sky({ image }: { image: string }) {
         if(Object.hasOwn(targets,event.key)){event.preventDefault();move(targets[event.key])}
       }}>
       <canvas aria-hidden="true" ref={canvas}/>
-      <span hidden={!showHint || moved}>좌우로 드래그해 보세요</span>
+      <span hidden={!showHint || moved}>{en ? 'Drag left or right' : '좌우로 드래그해 보세요'}</span>
     </div>
     <div className="controls">
-      <label><input type="checkbox" checked={showHint} onChange={e=>{setShowHint(e.target.checked);setMoved(false)}}/> 드래그 안내</label>
-      <button className="action" onClick={()=>{setPosition(50);setMoved(false)}}>처음 위치로</button>
+      <label><input type="checkbox" checked={showHint} onChange={e=>{setShowHint(e.target.checked);setMoved(false)}}/> {en ? 'Show drag hint' : '드래그 안내'}</label>
+      <button className="action" onClick={()=>{setPosition(50);setMoved(false)}}>{en ? 'Reset position' : '처음 위치로'}</button>
     </div>
   </>
 }

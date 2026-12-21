@@ -1,7 +1,33 @@
 import { getCollection, type CollectionEntry } from 'astro:content'
-export type Post = CollectionEntry<'posts'>
-export async function getPosts() {
-  const items = await getCollection('posts', ({ data }) => !data.draft)
+import { categories, url } from './i18n'
+
+type Original = CollectionEntry<'posts'>
+export type Post = {
+  id: string
+  entry: Original | CollectionEntry<'english'>
+  data: Original['data']
+  body?: string
+  hasEnglish: boolean
+}
+
+export async function getPosts(en = false): Promise<Post[]> {
+  const originals = await getCollection('posts', ({ data }) => !data.draft)
+  const translations = new Map((await getCollection('english')).map(item => [item.id, item]))
+  const items: Post[] = []
+  for (const original of originals) {
+    const { id, data } = original
+    const translation = translations.get(id)
+    if (en && !translation) continue
+    const entry = en && translation ? translation : original
+    const series = data.series && en && translation
+      ? { ...data.series, name: translation.data.seriesName ?? data.series.name }
+      : data.series
+    items.push({
+      id, entry, body: entry.body, hasEnglish: !!translation,
+      data: { ...data, title: entry.data.title, summary: entry.data.summary,
+        tags: entry.data.tags, seoTitle: entry.data.seoTitle, series }
+    })
+  }
   // 함께 발행한 연재글은 최신 회차부터 표시한다.
   return items.sort((a, b) =>
     b.data.date.getTime() - a.data.date.getTime() ||
@@ -9,8 +35,8 @@ export async function getPosts() {
     a.id.localeCompare(b.id)
   )
 }
-export const url = (path = '') => import.meta.env.BASE_URL + path
-export const postUrl = (post: Post) => url('posts/' + post.id + '/')
+export const postUrl = (post: Post) => url((post.entry.collection === 'english' ? 'en/' : '') + 'posts/' + post.id + '/')
+export const categoryName = (post: Post) => post.entry.collection === 'english' ? categories[post.data.category] : post.data.category
 export const coverUrl = (post: Post) => url('images/' + post.data.cover + '.webp')
 
 const topics = ['React','TypeScript','JavaScript','Java','Spring Boot','MySQL','Three.js',
@@ -25,7 +51,7 @@ export function postTags(post: Post): string[] {
       i > 0 && !/[a-z0-9]$/.test(parts[i-1]) && !/^[a-z0-9]/.test(part))
   })
   return [...new Set([...(post.data.series ? [post.data.series.name] : []), ...matches,
-    ...(matches.length ? [] : [post.data.category])])].slice(0,5)
+    ...(matches.length ? [] : [categoryName(post)])])].slice(0,5)
 }
 
 export function relatedPosts(post: Post, posts: Post[]) {

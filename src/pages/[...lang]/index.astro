@@ -1,0 +1,8 @@
+---
+import { languagePaths, locale } from '../../lib/i18n'
+import Blog from '../../layouts/Blog.astro'
+import List from '../../components/List.astro'
+export const getStaticPaths = languagePaths
+const { t } = locale(Astro.params.lang)
+---
+<Blog title={t('풀스택 개발 기술 블로그', 'Full-stack development blog')} active=""><List mode="all" /></Blog>

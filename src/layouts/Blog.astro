@@ -1,4 +1,5 @@
 ---
+import languageScript from '../lib/language.js?raw'
 import SearchHead from '../components/SearchHead.astro'
 import type { Post } from '../lib/posts'
 import ProjectSprite from '../components/ProjectSprite.astro'
@@ -6,20 +7,29 @@ import '../styles/global.css'
 import PixelIcon from '../components/PixelIcon.astro'
 import Icon from '../components/Icon.astro'
 import VisitorCounts from '../components/VisitorCounts.astro'
-import { url } from '../lib/posts'
-import { projects } from '../lib/projects'
+import { locale, url } from '../lib/i18n'
+import { getProjects } from '../lib/projects'
+const { en, t, page } = locale(Astro.params.lang)
+const projects = getProjects(Astro.params.lang)
+const { post } = Astro.props
+const path = post ? 'posts/' + post.id + '/' : Astro.props.active ?? ''
+const other = en ? url(path) : url('en/' + (post && !post.hasEnglish ? '' : path))
+const theme = t('테마 전환', 'Switch theme')
+const search = t('글 검색', 'Search posts')
 const navigation = [
-  ['', '전체 글', 'doc'], ['projects/', '프로젝트', 'code'],
-  ['lab/', '실험실', 'flask'], ['about/', '소개', 'person'], ['saved/', '저장한 글', 'mark']
+  ['', t('전체 글', 'Posts'), 'doc'], ['projects/', t('프로젝트', 'Projects'), 'code'],
+  ['lab/', t('실험실', 'Lab'), 'flask'], ['about/', t('소개', 'About'), 'person'], ['saved/', t('저장한 글', 'Saved'), 'mark']
 ] as const
 interface Props { title: string; active?: string; description?: string; post?: Post }
-const {title,active='',description='SHUR 슈르의 기술 블로그. 직접 만든 서비스를 쓰면서 발견한 문제와 화면부터 서버까지 개선한 과정을 기록합니다.'}=Astro.props
+const {title,active='',description=t('SHUR 슈르의 기술 블로그. 직접 만든 서비스를 쓰면서 발견한 문제와 화면부터 서버까지 개선한 과정을 기록합니다.', 'SHUR’s development blog. I write about building and improving my own apps, from the interface to the server.')}=Astro.props
 ---
 <!doctype html>
-<html lang="ko">
+<html lang={t('ko', 'en')}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <script is:inline data-english={en || post?.hasEnglish === false ? undefined : other}
+    data-counter={import.meta.env.PUBLIC_VISITOR_COUNTER_URL?.trim()} set:html={languageScript} />
   <SearchHead {title} {description} {active} post={Astro.props.post} />
   <link rel="icon" href={url('images/chick.svg')} />
   <script is:inline>
@@ -27,31 +37,31 @@ const {title,active='',description='SHUR 슈르의 기술 블로그. 직접 만�
   </script>
 </head>
 <body>
-  <a class="skip" href="#content">본문으로 이동</a>
+  <a class="skip" href="#content">{t('본문으로 이동', 'Skip to content')}</a>
   <aside>
     <div class="sidebar-menu">
-      <button class="studio" type="button" data-theme-switch aria-label="테마 전환">
+      <button class="studio" type="button" data-theme-switch aria-label={theme}>
         <img class="sun" src={url('images/profile.svg')} width="176" height="144" alt="" />
         <img class="moon" src={url('images/profile-night.svg')} width="176" height="144" alt="" />
       </button>
-      <a class="brand" href={url()}>
+      <a class="brand" href={page()}>
         <span class="mobile-profile">
           <img class="sun" src={url('images/profile.svg')} width="44" height="36" alt="" />
           <img class="moon" src={url('images/profile-night.svg')} width="44" height="36" alt="" />
         </span>
         <span>SHUR 슈르<small>Full-stack Developer</small></span>
       </a>
-      <nav aria-label="주 메뉴">
-        {navigation.map(([path, label, icon]) => <a href={url(path)} aria-current={active === path ? 'page' : undefined}><PixelIcon name={icon}/><span>{label}</span></a>)}
+      <nav aria-label={t('주 메뉴', 'Main menu')}>
+        {navigation.map(([path, label, icon]) => <a href={page(path)} aria-current={active === path ? 'page' : undefined}><PixelIcon name={icon}/><span>{label}</span></a>)}
       </nav>
       <details class="project-shortcuts">
-        <summary>프로젝트 바로가기</summary>
+        <summary>{t('프로젝트 바로가기', 'Quick links')}</summary>
         {projects.map(({ shortcut, preparing, icon, primaryLink }) => (
           <a href={primaryLink.href} title={primaryLink.label}>
             <ProjectSprite name={icon} />
             {shortcut}
             {preparing
-              ? <span class="project-status">준비 중</span>
+              ? <span class="project-status">{t('준비 중', 'In dev')}</span>
               : <span class="external" aria-hidden="true">↗</span>}
           </a>
         ))}
@@ -67,15 +77,20 @@ const {title,active='',description='SHUR 슈르의 기술 블로그. 직접 만�
   </aside>
   <div class="shell">
     <div class="tools">
-      <a class="icon" id="toggle-search" aria-label="글 검색" title="글 검색 ( / )" href={url('?search')}><Icon name="search" /></a>
-      <button class="icon" type="button" data-theme-switch aria-label="테마 전환"><span class="sun"><Icon name="sun"/></span><span class="moon"><Icon name="moon"/></span></button>
+      <a class="language" href={other} lang={t('en', 'ko')} hreflang={t('en', 'ko')}>
+        <Icon name="globe" />{en ? '한국어' : post && !post.hasEnglish ? 'English posts' : 'English'}
+      </a>
+      <a class="icon" id="toggle-search" aria-label={search} title={search + ' ( / )'} href={page('?search')}><Icon name="search" /></a>
+      <button class="icon" type="button" data-theme-switch aria-label={theme}><span class="sun"><Icon name="sun"/></span><span class="moon"><Icon name="moon"/></span></button>
     </div>
     <main id="content" tabindex="-1"><slot/></main>
   </div>
   <script>
+    const en = document.documentElement.lang === 'en'
     const themeButtons = document.querySelectorAll<HTMLButtonElement>('[data-theme-switch]')
     function syncTheme() {
-      const label = document.documentElement.dataset.theme === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환'
+      const label = document.documentElement.dataset.theme === 'dark' ? (en ? 'Switch to light mode' : '라이트 모드로 전환')
+        : (en ? 'Switch to dark mode' : '다크 모드로 전환')
       themeButtons.forEach(button => { button.title=label; button.setAttribute('aria-label',label) })
     }
     syncTheme()

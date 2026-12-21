@@ -1,59 +1,65 @@
-import { url } from './posts'
+import { locale, url } from './i18n'
 
 export interface ProjectLink {
   label: string
   href: string
 }
 
-export const starArchive = {
-  name: '별도서관',
-  startedAt: '2026-12-08',
-  shortcut: '별도서관',
-  preparing: true,
-  icon: 'book' as const,
-  previewAlt: '별도서관의 별자리 책',
-  preview: url('images/archive-preview.webp'),
-  summary: '출생 시점의 천체 위치와 타로 카드를 바탕으로 운세를 해석하는 웹 서비스입니다. 현재는 하늘 지도만 공개합니다.',
-  stack: ['React', 'TypeScript', 'Three.js', 'Java 21', 'Spring Boot', 'MySQL'],
-  primaryLink: { label: '하늘 지도 열기', href: url('lab/') },
-  links: [
-    { label: '프런트엔드 코드', href: 'https://github.com/jettySon/the_star_archive_front' },
-    { label: 'API 코드', href: 'https://github.com/jettySon/the_star_archive_api' },
-  ],
-}
-
-// 공개 여부와 관계없이 프로젝트의 첫 커밋 날짜(YYYY-MM-DD) 기준으로 최신순 정렬
-export const projects = [
-  {
-    name: '리모리 (Remory)',
-    startedAt: '2026-11-11',
-    shortcut: '리모리',
-    preparing: false,
-    icon: 'cards' as const,
-    previewAlt: '리모리 오늘의 복습 화면',
-    preview: url('images/remory.webp'),
-    summary: '단어와 개념을 암기 카드로 학습하는 앱입니다. 기억한 정도를 4단계로 평가하면 카드별로 다음 복습일을 자동으로 정합니다.',
-    stack: ['React', 'TypeScript', 'Java 21', 'Spring Boot', 'MySQL', 'Android WebView'],
-    primaryLink: { label: '리모리 열기', href: 'https://remory.kr/' },
+export function getProjects(lang?: string) {
+  const { t, page } = locale(lang)
+  const starArchive = {
+    name: t('별도서관', 'Star Archive'),
+    startedAt: '2026-12-08',
+    shortcut: t('별도서관', 'Star Archive'),
+    preparing: true,
+    icon: 'book' as const,
+    previewAlt: t('별도서관의 별자리 책', 'A constellation book in the Star Archive'),
+    preview: url('images/archive-preview.webp'),
+    summary: t('출생 시점의 천체 위치와 타로 카드를 바탕으로 운세를 해석하는 웹 서비스입니다. 현재는 하늘 지도만 공개합니다.', 'A site that interprets tarot cards alongside celestial positions at birth. Only the sky map is public so far.'),
+    stack: ['React', 'TypeScript', 'Three.js', 'Java 21', 'Spring Boot', 'MySQL'],
+    primaryLink: { label: t('하늘 지도 열기', 'Open sky map'), href: page('lab/') },
     links: [
-      { label: '웹 코드', href: 'https://github.com/jettySon/remory_front' },
-      { label: 'Android 코드', href: 'https://github.com/jettySon/remory_app' },
-      { label: '백엔드 코드', href: 'https://github.com/jettySon/remory_backend' },
+      { label: t('프런트엔드 코드', 'Frontend'), href: 'https://github.com/jettySon/the_star_archive_front' },
+      { label: t('API 코드', 'API'), href: 'https://github.com/jettySon/the_star_archive_api' },
     ],
-  },
-  {
-    name: '지구가 16개라면',
-    startedAt: '2026-11-04',
-    shortcut: '지구가 16개라면',
-    preparing: false,
-    icon: 'planet' as const,
-    previewAlt: '지구 주위에 MBTI 유형을 배치한 세계 탐색 화면',
-    preview: url('images/worlds.webp'),
-    summary: 'GPT로 생성한 MBTI별 시나리오를 읽고, 두 유형이 정전에 어떻게 대처하는지 비교하는 웹 콘텐츠입니다.',
-    motivation: '릴스에서 INFP만 사는 세상을 보고, 제 MBTI로만 이루어진 세상도 궁금해 만들었습니다.',
-    stack: ['JavaScript', 'SVG', 'Vite', 'Cloudflare Workers'],
-    primaryLink: { label: '체험하기', href: 'https://mbti-world.sonjetty.workers.dev/' },
-    links: [],
-  },
-  starArchive,
-].sort((a, b) => b.startedAt.localeCompare(a.startedAt))
+  }
+
+  // 공개 여부와 관계없이 프로젝트의 첫 커밋 날짜(YYYY-MM-DD) 기준으로 최신순 정렬
+  return [
+    {
+      name: t('리모리 (Remory)', 'Remory'),
+      startedAt: '2026-11-11',
+      shortcut: t('리모리', 'Remory'),
+      preparing: false,
+      icon: 'cards' as const,
+      previewAlt: t('리모리 오늘의 복습 화면', 'Today’s review in Remory'),
+      preview: url('images/remory.webp'),
+      summary: t(
+        '단어와 개념을 암기 카드로 학습하는 서비스입니다. 기억한 정도를 4단계로 평가하면 카드별로 다음 복습일을 자동으로 정합니다. 웹사이트는 공개했고, 모바일 앱은 아직 테스트 단계입니다. 안드로이드 앱부터 출시할 예정입니다.',
+        'Study words and concepts with flashcards. Rate your recall on a four-point scale and Remory schedules each card’s next review. The website is live. The mobile app is still in testing, with Android planned for the first release.',
+      ),
+      stack: ['React', 'TypeScript', 'Java 21', 'Spring Boot', 'MySQL', 'Android WebView'],
+      primaryLink: { label: t('리모리 열기', 'Open Remory'), href: 'https://remory.kr/' },
+      links: [
+        { label: t('웹 코드', 'Web'), href: 'https://github.com/jettySon/remory_front' },
+        { label: t('Android 코드', 'Android'), href: 'https://github.com/jettySon/remory_app' },
+        { label: t('백엔드 코드', 'Backend'), href: 'https://github.com/jettySon/remory_backend' },
+      ],
+    },
+    {
+      name: t('지구가 16개라면', 'What If There Were 16 Earths?'),
+      startedAt: '2026-11-04',
+      shortcut: t('지구가 16개라면', '16 Earths'),
+      preparing: false,
+      icon: 'planet' as const,
+      previewAlt: t('지구 주위에 MBTI 유형을 배치한 세계 탐색 화면', 'Explore the MBTI types arranged around Earth'),
+      preview: url('images/worlds.webp'),
+      summary: t('GPT로 만든 MBTI 유형별 이야기를 읽고, 같은 상황에서 두 유형이 어떻게 반응하는지 비교해 볼 수 있습니다.', 'Read GPT-generated stories for each MBTI type and compare how two types react to the same situation.'),
+      motivation: t('릴스에서 INFP만 사는 세상을 보고, 제 MBTI로만 이루어진 세상도 궁금해 만들었습니다.', 'A Reel about a world of INFPs made me wonder what a world full of people like me would look like.'),
+      stack: ['JavaScript', 'SVG', 'Vite', 'Cloudflare Workers'],
+      primaryLink: { label: t('체험하기', 'Explore'), href: 'https://mbti-world.sonjetty.workers.dev/' },
+      links: [],
+    },
+    starArchive,
+  ].sort((a, b) => b.startedAt.localeCompare(a.startedAt))
+}

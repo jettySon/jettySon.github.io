@@ -1,10 +1,29 @@
 ---
-import Blog from '../layouts/Blog.astro'
-import { url } from '../lib/posts'
+import { languagePaths, locale, url } from '../../lib/i18n'
+import Blog from '../../layouts/Blog.astro'
+export const getStaticPaths = languagePaths
+const { en, t, page } = locale(Astro.params.lang)
 ---
-<Blog title="소개" active="about/" description="풀스택 개발자 SHUR 슈르입니다. 암기장 리모리와 MBTI 웹 콘텐츠 ‘지구가 16개라면’을 만든 계기와 블로그에 쓰는 이야기를 소개합니다.">
-  <h1>소개</h1>
+<Blog title={t('소개', 'About')} active="about/" description={t('풀스택 개발자 SHUR 슈르입니다. 암기장 리모리와 MBTI 웹 콘텐츠 ‘지구가 16개라면’을 만든 계기와 블로그에 쓰는 이야기를 소개합니다.', 'Meet SHUR, the full-stack developer behind Remory and What If There Were 16 Earths?')}>
+  <h1>{t('소개','About')}</h1>
   <article class="intro">
+    {en ? <>
+      <h2><img src={url('images/chick.svg')} width="32" height="32" alt="" />Hi, I’m SHUR</h2>
+      <p>I’m a full-stack developer. I build and run booking systems and learning platforms, mostly with Java and Spring Boot on the server and Vue and React on the frontend.</p>
+      <p>Looking back at my recent projects, I seem to have a habit of getting sidetracked. Studying for a certification led to a flashcard app. Watching Reels led to an MBTI website.</p>
+      <h2><img src={url('images/about/earth.svg')} width="32" height="32" alt="" />What if everyone at work had my personality type?</h2>
+      <p>I saw a Reel about a world populated entirely by INFPs. It made me curious about my own MBTI type.</p>
+      <p>If my manager, the person sitting next to me and the new hire all had my type, would work be easier? Or would we all put off the same tasks?</p>
+      <p>I wanted to see my own world first, then figured everyone should get to explore theirs. That’s how I ended up with 16 Earths.</p>
+      <p>On <a class="link" href="https://mbti-world.sonjetty.workers.dev/">What If There Were 16 Earths?</a>, pick your MBTI type and a friend’s.</p>
+      <h2><img src={url('images/about/cards.svg')} width="32" height="32" alt="" />I was supposed to be studying…</h2>
+      <p>I tried a few flashcard apps. One promised bulk imports, but when I opened Excel I had no idea what to put in the first cell. And honestly, for something I’d use every day, I wanted it to look cute too.</p>
+      <p>So I made my own app, <a class="link" href="https://remory.kr/">Remory</a>. For multiple-choice questions, you can download the template and follow the two sample rows.</p>
+      <p>I sat down to answer practice questions and ended up making Excel templates.</p>
+      <p>The Remory website is live, and I’m still testing the mobile app. I plan to launch it on Android first.</p>
+      <h2><img src={url('images/about/star.svg')} width="32" height="32" alt="" />Lately I’ve been stargazing, too</h2>
+      <p>I’m also building the <a class="link" href={page('projects/')}>Star Archive</a>. I wondered what would happen if I read someone’s birth chart alongside tarot cards. Somehow I ended up calculating where the Moon was when they were born. So far, only the sky map is public.</p>
+    </> : <>
     <h2><img src={url('images/chick.svg')} width="32" height="32" alt="" />안녕하세요. 슈르입니다</h2>
     <p>예약 시스템이랑 학습 관리 서비스를 개발하고 운영하는 풀스택 개발자입니다. 주로 Java와 Spring Boot로 서버를 만들고, 화면은 Vue랑 React로 만들어요.</p>
     <p>최근에 만든 것들을 쭉 적어 봤는데요. 자격증 공부를 하다가 암기장을 만들고, 릴스를 보다가 MBTI 사이트를 만들었네요.</p>
@@ -12,21 +31,23 @@ import { url } from '../lib/posts'
     <p>릴스를 보다가 INFP만 사는 세상을 그린 영상을 봤어요. 보고 나니까 제 MBTI도 궁금하더라구요.</p>
     <p>팀장님도 저랑 같은 MBTI고 옆자리 동료도, 새로 들어온 신입도 다 저랑 같은 MBTI면 일하기 편할까요? 아니면 다들 똑같은 일을 미루고 있을까요?</p>
     <p>처음엔 제 것만 궁금했는데 이왕 만드는 거 다른 유형도 볼 수 있게 만들었어요. 그렇게 지구가 16개가 됐습니다.</p>
-    <p><a class="link" href="https://mbti-world.sonjetty.workers.dev/">지구가 16개라면</a>에서 본인 MBTI랑 친구 MBTI를 골라 보세요. 갑자기 정전이 났을 때 누가 차단기를 보러 갈지 비교해 볼 수 있어요.</p>
+    <p><a class="link" href="https://mbti-world.sonjetty.workers.dev/">지구가 16개라면</a>에서 본인 MBTI랑 친구 MBTI를 골라 보세요.</p>
     <h2><img src={url('images/about/cards.svg')} width="32" height="32" alt="" />분명 자격증 공부를 하려고 했는데…</h2>
     <p>암기장 앱을 몇 개 써 봤어요. 문제를 한꺼번에 등록할 수 있다길래 엑셀을 열었는데, 첫 칸부터 뭘 적어야 할지 모르겠더라구요. 그리고 솔직히 매일 쓸 건데 좀 예뻤으면 좋겠고요. ㅎㅎ</p>
     <p>그래서 그냥 제가 만들어서 쓰기로 했어요. 그렇게 만든 게 <a class="link" href="https://remory.kr/">리모리</a>입니다. 객관식 문제를 등록하고 싶으면 객관식 양식을 내려받아서 예시 두 줄만 보고 따라 적을 수 있게 해 뒀어요.</p>
     <p>분명 문제를 풀려고 앉았는데 어느새 엑셀 양식을 만들고 있더라구요.</p>
+    <p>리모리 사이트는 공개했고, 앱은 아직 테스트 단계예요. 안드로이드 앱부터 출시할 예정이에요.</p>
     <h2><img src={url('images/about/star.svg')} width="32" height="32" alt="" />요즘은 별도 보고 있어요</h2>
-    <p><a class="link" href={url('projects/')}>별도서관</a>이라는 서비스도 만들고 있어요. 태어난 날의 별자리랑 타로 카드를 같이 보면 어떨까 싶어서 시작했는데, 어쩌다 보니 태어났을 때 달이 어디에 있었는지까지 계산하고 있습니다. 지금은 하늘 지도만 공개해 뒀어요.</p>
-    <h2><img src={url('images/about/laptop.svg')} width="32" height="32" alt="" />주로 쓰는 기술</h2>
-    <p><strong>서버</strong></p>
+    <p><a class="link" href={page('projects/')}>별도서관</a>이라는 서비스도 만들고 있어요. 태어난 날의 별자리랑 타로 카드를 같이 보면 어떨까 싶어서 시작했는데, 어쩌다 보니 태어났을 때 달이 어디에 있었는지까지 계산하고 있습니다. 지금은 하늘 지도만 공개해 뒀어요.</p>
+    </>}
+    <h2><img src={url('images/about/laptop.svg')} width="32" height="32" alt="" />{t('주로 쓰는 기술','My tech stack')}</h2>
+    <p><strong>{t('서버','Backend')}</strong></p>
     <div style="display:flex;flex-wrap:wrap;gap:6px">
       <img src="https://img.shields.io/badge/Java-BA4925?style=flat-square&amp;logo=openjdk&amp;logoColor=white" alt="Java" height="20" />
       <img src="https://img.shields.io/badge/Spring_Boot-477B23?style=flat-square&amp;logo=springboot&amp;logoColor=white" alt="Spring Boot" height="20" />
       <img src="https://img.shields.io/badge/MySQL-336791?style=flat-square&amp;logo=mysql&amp;logoColor=white" alt="MySQL" height="20" />
     </div>
-    <p><strong>화면</strong></p>
+    <p><strong>{t('화면','Frontend')}</strong></p>
     <div style="display:flex;flex-wrap:wrap;gap:6px">
       <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&amp;logo=javascript&amp;logoColor=black" alt="JavaScript" height="20" />
       <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&amp;logo=typescript&amp;logoColor=white" alt="TypeScript" height="20" />
@@ -35,7 +56,7 @@ import { url } from '../lib/posts'
       <img src="https://img.shields.io/badge/Astro-492679?style=flat-square&amp;logo=astro&amp;logoColor=white" alt="Astro" height="20" />
       <img src="https://img.shields.io/badge/Three.js-222222?style=flat-square&amp;logo=threedotjs&amp;logoColor=white" alt="Three.js" height="20" />
     </div>
-    <p><strong>개발과 배포</strong></p>
+    <p><strong>{t('개발과 배포','Development and deployment')}</strong></p>
     <div style="display:flex;flex-wrap:wrap;gap:6px">
       <img src="https://img.shields.io/badge/Git-C53C22?style=flat-square&amp;logo=git&amp;logoColor=white" alt="Git" height="20" />
       <img src="https://img.shields.io/badge/GitHub-181717?style=flat-square&amp;logo=github&amp;logoColor=white" alt="GitHub" height="20" />
@@ -43,11 +64,18 @@ import { url } from '../lib/posts'
       <img src="https://img.shields.io/badge/Vite-654FC4?style=flat-square&amp;logo=vite&amp;logoColor=white" alt="Vite" height="20" />
       <img src="https://img.shields.io/badge/Cloudflare_Workers-B74A08?style=flat-square&amp;logo=cloudflare&amp;logoColor=white" alt="Cloudflare Workers" height="20" />
     </div>
-    <h2><img src={url('images/about/journal.svg')} width="32" height="32" alt="" />블로그에는</h2>
+    <h2><img src={url('images/about/journal.svg')} width="32" height="32" alt="" />{t('블로그에는','What I write about')}</h2>
+    {en ? <>
+      <p>I keep searching for the answer to “How did I solve this last time?” Next time, I’d like to find it here.</p>
+      <p>I write about problems I ran into while building things and the changes I made after using them myself. I built this blog with Astro and TypeScript.</p>
+      <p>Thanks for stopping by :)</p>
+    </> : <>
     <p>‘이거 전에 어떻게 해결했더라?’ 하고 또 검색할 때가 있어요. 다음엔 제 블로그에서 찾으려고요. ㅎㅎ</p>
     <p>개발하면서 삽질했던 얘기랑 직접 만든 걸 쓰다가 불편해서 다시 고친 얘기를 주로 씁니다. 이 블로그도 Astro랑 TypeScript로 직접 만들었어요.</p>
     <p>놀러 와 주셔서 감사합니다 :)</p>
-    <p><a class="link" href={url('projects/')}>프로젝트 둘러보기</a> · <a class="link" href="https://github.com/jettySon">GitHub</a></p>
+    </>}
+    <p><a class="link" href={page('projects/')}>{t('프로젝트 둘러보기','Browse projects')}</a> · <a class="link" href="https://github.com/jettySon">GitHub</a></p>
+    <p>{t('이메일', 'Email')} <a class="link" href="mailto:sonlain302@gmail.com">sonlain302@gmail.com</a></p>
   </article>
 </Blog>
 

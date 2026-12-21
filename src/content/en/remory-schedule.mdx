@@ -1,0 +1,71 @@
+---
+title: "Two cards, two “Good” ratings. Why different review dates?"
+seoTitle: "How Remory uses the forgetting curve to schedule flashcard reviews"
+tags: [Remory, Forgetting curve, Spaced repetition, Algorithms]
+seriesName: "Remory"
+summary: "In early versions of Remory, “Good” always meant three days. I changed the calculation to use each card’s history and the time that actually passed. Try the numbers yourself."
+---
+
+import ReviewInterval from '../../components/ReviewInterval.astro'
+
+I studied two new cards and rated both Good. Three days later, both appeared in my review list. I reviewed one right away and put off the other until six days after I first saw it. I remembered both answers, so I tapped Good again.
+
+**Should I see each card again in three days?**
+
+In the first version of Remory, I would have. Today, the first card comes back in about 4 days and 5 hours, the second in about 4 days and 20 hours. To find out where the difference comes from, I tried changing the history of a single card.
+
+## At first, each button had a fixed interval
+
+The early server code needed just the current time and the button I’d tapped. Again added 10 minutes, Hard added 1 day, Good added 3 days and Easy added 7 days.
+
+I still use that rule for new cards. The problem was that even after ten successful recalls in a row, tapping Good always brought a card back in three days. An old favorite and a card I’d just learned stayed on the same schedule.
+
+On November 17, I switched to calculating intervals for each card individually. Now I consider the previous rating and **how much time actually passed** before I recalled the answer again.
+
+## Try changing the time of the second review
+
+In this demo, both ratings are Good. Move the slider to change the time between the first and second ratings. The result shows how long you’ll wait after the second rating until the next review.
+
+<ReviewInterval />
+
+Remembering an answer after six days earns a slightly longer interval than remembering it after three. You get no automatic bonus for being late. If you open the card after six days and tap Again, you’ll see it within ten minutes.
+
+## Turning the forgetting curve into a review interval
+
+Remory assumes that the probability of recall falls over time. I modeled that decline with a simple exponential function.
+
+```text
+R(t) = exp(-t / S)
+```
+
+Here, `t` is the time since the last regular review and `S` is the memory stability calculated for this card. For the same elapsed time, a higher stability means a higher predicted probability of recall.
+
+I schedule the next review for the moment that probability reaches 85%. Solving for time gives `-S × ln(0.85)`. **I chose 85% as a target for the calculation.** I haven’t measured an 85% recall rate among actual users.
+
+The first time you tap Good, Remory sets the stability so you’ll hit that target in exactly three days. Here’s the core of the calculation for subsequent Good ratings, taken from the TypeScript code for guests.
+
+```ts
+const forgotten = -Math.expm1(-elapsedSeconds / stability)
+const priorInterval = stability * DECAY_TO_TARGET
+const nextInterval = priorInterval * (1.15 + 1.65 * forgotten)
+```
+
+`forgotten` is the model’s estimate of the probability that you’ve forgotten the answer. If you review on schedule after three days, recall is at 85%, so this value is 0.15. Plugging in the numbers gives us the next interval.
+
+```text
+3 days × (1.15 + 1.65 × 0.15) = 4.1925 days
+```
+
+I picked 1.15 and 1.65 to tune Remory’s Good rating. The implementation also keeps Good intervals between one hour and 180 days to avoid either extreme.
+
+## What if I study ten more times the night before an exam?
+
+You might flip through the same deck several times outside your regular review schedule. If every correct answer right after seeing the solution pushed back the review date, the cards you wanted to study tomorrow would disappear from the list.
+
+So **I gave recording a session and changing a review date separate rules.** Repeat study and intensive review both log the rating and time. Only regular reviews change the schedule. I also exclude both extra modes when calculating future intervals.
+
+For guests, TypeScript runs the calculation in the browser. For members, Java runs it on the server. Both implementations take up to 32 of the card’s most recent regular reviews, replay them from oldest to newest and apply the current rating. That makes the calculation reproducible, but if I change only one implementation, a user’s schedule could shift when they sign in.
+
+A server test compares reviewing a card one hour after the first rating with reviewing it six days later. It passes only if recalling the answer after six days produces a longer interval. With shared test data, I could also check that both implementations agree down to the second.
+
+What happens when a guest signs in with review dates already calculated? Next, I’ll look at the order in which we save and clear decks, cards and review records as we transfer them to an account.

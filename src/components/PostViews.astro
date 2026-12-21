@@ -6,20 +6,21 @@ const endpoint = counter ? new URL(`/views/${encodeURIComponent(postId)}`, count
 ---
 
 <span aria-hidden="true">·</span>
-<span data-post-views={endpoint} data-record-view={record ? 'true' : undefined}>조회수 —</span>
+<span data-post-views={endpoint} data-record-view={record ? 'true' : undefined}>{Astro.params.lang === 'en' ? 'Views' : '조회수'} —</span>
 
 <script>
   import { fetchCounts } from '../lib/visitor-counter'
 
-  const format = new Intl.NumberFormat('ko-KR')
+  const en = document.documentElement.lang === 'en'
+  const format = new Intl.NumberFormat(document.documentElement.lang)
   for (const label of document.querySelectorAll<HTMLElement>('[data-post-views]')) {
     const endpoint = label.dataset.postViews
     if (!endpoint) continue
     fetchCounts(endpoint, { record: label.hasAttribute('data-record-view') })
       .then(({ views }) => {
         if (!Number.isSafeInteger(views) || views < 0) throw new Error('조회수 응답 오류')
-        label.textContent = `조회수 ${format.format(views)}`
+        label.textContent = `${en ? 'Views' : '조회수'} ${format.format(views)}`
       })
-      .catch(() => { label.setAttribute('aria-label', '조회수를 불러올 수 없음') })
+      .catch(() => { label.setAttribute('aria-label', en ? 'Views unavailable' : '조회수를 불러올 수 없음') })
   }
 </script>

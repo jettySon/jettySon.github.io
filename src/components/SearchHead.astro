@@ -1,23 +1,27 @@
 ---
-import { url, postTags, type Post } from '../lib/posts'
+import { locale, url } from '../lib/i18n'
+import { categoryName, postTags, type Post } from '../lib/posts'
 interface Props { title: string; description: string; active: string; post?: Post }
 const { title, description, active, post } = Astro.props
+const { t, page } = locale(Astro.params.lang)
+const language = t('ko-KR', 'en')
+const path = post ? 'posts/' + post.id + '/' : active
 const author = 'SHUR 슈르'
-const home = new URL(url(), Astro.site ?? Astro.url)
+const home = new URL(page(), Astro.site ?? Astro.url)
 const canonical = new URL(Astro.url.pathname, home).href
 const isHome = canonical === home.href
 const cover = post?.data.cover ?? (active === 'lab/' ? 'galaxy' : 'studio-day')
-const image = new URL('share/'+cover+'.jpg',home).href
+const image = new URL(url('share/'+cover+'.jpg'),home).href
 const pageTitle = (post?.data.seoTitle ?? title)+' · '+author
 const tags = post ? postTags(post) : []
 const google = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION?.trim()
 const naver = import.meta.env.PUBLIC_NAVER_SITE_VERIFICATION?.trim()
-const site = { '@type':'WebSite', '@id':home.href+'#website', name:author, alternateName:'슈르 기술 블로그', url:home.href, inLanguage:'ko-KR' }
+const site = { '@type':'WebSite', '@id':home.href+'#website', name:author, alternateName:t('슈르 기술 블로그', 'SHUR’s development blog'), url:home.href, inLanguage:language }
 const person = { '@type':'Person', name:author, url:new URL('about/',home).href }
 const structured = post ? {
   '@type':'BlogPosting', headline:post.data.title, description, image, url:canonical,
-  mainEntityOfPage:canonical, author:person, inLanguage:'ko-KR', isPartOf:site,
-  datePublished:post.data.date.toISOString(), articleSection:post.data.category,
+  mainEntityOfPage:canonical, author:person, inLanguage:language, isPartOf:site,
+  datePublished:post.data.date.toISOString(), articleSection:categoryName(post),
   keywords:tags, position:post.data.series?.part
 } : isHome ? site : {
   '@type':active === 'about/' ? 'ProfilePage' : active === 'projects/' ? 'CollectionPage' : 'WebPage',
@@ -30,11 +34,13 @@ const structured = post ? {
 <meta name="author" content={author} />
 <meta name="robots" content={active === 'saved/' ? 'noindex,follow' : 'max-image-preview:large'} />
 <link rel="canonical" href={canonical} />
-<link rel="alternate" type="application/rss+xml" title="SHUR 슈르 기술 블로그" href={url('rss.xml')} />
+<link rel="alternate" hreflang="ko" href={new URL(url(path),home).href} />
+{(!post || post.hasEnglish) && <link rel="alternate" hreflang="en" href={new URL(url('en/'+path),home).href} />}
+<link rel="alternate" type="application/rss+xml" title={t('SHUR 슈르 기술 블로그','SHUR’s development blog')} href={page('rss.xml')} />
 {isHome && google && <meta name="google-site-verification" content={google} />}
 {isHome && naver && <meta name="naver-site-verification" content={naver} />}
 <meta property="og:type" content={post ? 'article' : 'website'} />
-<meta property="og:locale" content="ko_KR" />
+<meta property="og:locale" content={t('ko_KR', 'en_US')} />
 <meta property="og:site_name" content={author} />
 <meta property="og:title" content={pageTitle} />
 <meta property="og:description" content={description} />
@@ -43,7 +49,7 @@ const structured = post ? {
 <meta property="og:image:type" content="image/jpeg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content={title+' 대표 이미지'} />
+<meta property="og:image:alt" content={title+t(' 대표 이미지', ' cover image')} />
 {post && <meta property="article:published_time" content={post.data.date.toISOString()} />}
 {tags.map(tag => <meta property="article:tag" content={tag} />)}
 <meta name="twitter:card" content="summary_large_image" />

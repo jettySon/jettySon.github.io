@@ -66,22 +66,28 @@ export default function searchFiles() {
           articles.push({ data, canonical, body })
         }
         if (!base) throw Error('Missing homepage canonical')
-        const feed = new URL('rss.xml', base).href
         await writeFile(join(root,'robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: '+new URL('sitemap.xml',base).href+'\n')
         await writeFile(join(root,'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n'+
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
           locations.sort().map(link => '<url><loc>'+xml(link)+'</loc></url>').join('\n')+'\n</urlset>')
         articles.sort((a,b) => Date.parse(b.data.datePublished)-Date.parse(a.data.datePublished) ||
           (b.data.position ?? 0)-(a.data.position ?? 0))
-        const items = articles.slice(0,20).map(({data, canonical, body}) =>
-          '<item><title>'+xml(data.headline)+'</title><link>'+xml(canonical)+'</link><guid>'+xml(canonical)+'</guid>'+
-          '<pubDate>'+new Date(data.datePublished).toUTCString()+'</pubDate>'+
-          '<description>'+feedBody(body, canonical)+'</description></item>')
-        await writeFile(join(root,'rss.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n'+
-          '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'+
-          '<title>SHUR 슈르 기술 블로그</title><link>'+xml(base.href)+'</link><language>ko</language>'+
-          '<description>직접 만든 서비스의 개발 과정과 시행착오를 기록합니다.</description>'+
-          '<atom:link href="'+xml(feed)+'" rel="self" type="application/rss+xml"/>'+items.join('\n')+'</channel></rss>')
+        for (const [language, path, title, description] of [
+          ['ko-KR', '', 'SHUR 슈르 기술 블로그', '직접 만든 서비스의 개발 과정과 시행착오를 기록합니다.'],
+          ['en', 'en/', 'SHUR’s development blog', 'Lessons from building and using my own apps.']
+        ]) {
+          const home = new URL(path, base)
+          const feed = new URL('rss.xml', home).href
+          const items = articles.filter(({data}) => data.inLanguage === language).slice(0,20).map(({data, canonical, body}) =>
+            '<item><title>'+xml(data.headline)+'</title><link>'+xml(canonical)+'</link><guid>'+xml(canonical)+'</guid>'+
+            '<pubDate>'+new Date(data.datePublished).toUTCString()+'</pubDate>'+
+            '<description>'+feedBody(body, canonical)+'</description></item>')
+          await writeFile(join(root,path,'rss.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n'+
+            '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'+
+            '<title>'+xml(title)+'</title><link>'+xml(home.href)+'</link><language>'+language.split('-')[0]+'</language>'+
+            '<description>'+xml(description)+'</description>'+
+            '<atom:link href="'+xml(feed)+'" rel="self" type="application/rss+xml"/>'+items.join('\n')+'</channel></rss>')
+        }
         await mkdir(join(root,'share'), {recursive:true})
         for (const cover of covers) {
           if (!/^[a-z0-9-]+$/.test(cover)) throw Error('Invalid cover '+cover)

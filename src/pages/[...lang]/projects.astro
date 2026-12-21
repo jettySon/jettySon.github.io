@@ -1,11 +1,15 @@
 ---
-import ProjectSprite from '../components/ProjectSprite.astro'
-import Blog from '../layouts/Blog.astro'
-import List from '../components/List.astro'
-import ProjectLinks from '../components/ProjectLinks.astro'
-import { projects } from '../lib/projects'
+import { languagePaths, locale } from '../../lib/i18n'
+import ProjectSprite from '../../components/ProjectSprite.astro'
+import Blog from '../../layouts/Blog.astro'
+import List from '../../components/List.astro'
+import ProjectLinks from '../../components/ProjectLinks.astro'
+import { getProjects } from '../../lib/projects'
+export const getStaticPaths = languagePaths
+const { t } = locale(Astro.params.lang)
+const projects = getProjects(Astro.params.lang)
 ---
-<Blog title="프로젝트" active="projects/" description="별도서관, 리모리, 지구가 16개라면의 실제 화면과 기술 스택, 서비스 링크와 개발 과정을 소개합니다.">
+<Blog title={t('프로젝트', 'Projects')} active="projects/" description={t('별도서관, 리모리, 지구가 16개라면의 실제 화면과 기술 스택, 서비스 링크와 개발 과정을 소개합니다.', 'Explore the Star Archive, Remory and What If There Were 16 Earths? See screenshots, source code and the stories behind each project.')}>
   <List mode="projects">
     <div class="projects">
       {projects.map((project) => {
@@ -16,10 +20,10 @@ import { projects } from '../lib/projects'
               <img src={preview} width="860" height="516" alt={previewAlt} />
             </a>
             <div class="description">
-              <h2><ProjectSprite name={icon} />{name}{preparing && <span class="project-status">준비 중</span>}</h2>
+              <h2><ProjectSprite name={icon} />{name}{preparing && <span class="project-status">{t('준비 중','In dev')}</span>}</h2>
               <p>{summary}</p>
               {'motivation' in project && <p class="motivation">{project.motivation}</p>}
-              <ul class="stack" aria-label={name + ' 기술 스택'}>
+              <ul class="stack" aria-label={name + t(' 기술 스택', ' tech stack')}>
                 {stack.map(tech => <li>{tech}</li>)}
               </ul>
               <div class="actions">
@@ -31,7 +35,7 @@ import { projects } from '../lib/projects'
                   <details>
                     <summary>GitHub</summary>
                     <div class="repositories">
-                      <ProjectLinks links={links} label={name + ' GitHub 저장소'} />
+                      <ProjectLinks links={links} label={name + t(' GitHub 저장소', ' GitHub repositories')} />
                     </div>
                   </details>
                 )}

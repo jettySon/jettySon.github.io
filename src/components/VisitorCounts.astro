@@ -1,21 +1,24 @@
 ---
+import { locale } from '../lib/i18n'
+const { t } = locale(Astro.params.lang)
 const endpoint = import.meta.env.PUBLIC_VISITOR_COUNTER_URL?.trim()
 ---
 
-<dl class="visitor-counts" data-visitor-counts data-endpoint={endpoint} aria-label="방문자 통계">
+<dl class="visitor-counts" data-visitor-counts data-endpoint={endpoint} aria-label={t('방문자 통계','Visitors')}>
   <div>
-    <dt>오늘 방문자</dt>
-    <dd data-today aria-label="집계 전">—</dd>
+    <dt>{t('오늘 방문자','Today')}</dt>
+    <dd data-today aria-label={t('집계 전','Pending')}>—</dd>
   </div>
   <div>
-    <dt>누적 방문자</dt>
-    <dd data-total aria-label="집계 전">—</dd>
+    <dt>{t('누적 방문자','All time')}</dt>
+    <dd data-total aria-label={t('집계 전','Pending')}>—</dd>
   </div>
 </dl>
 
 <script>
   import { fetchCounts } from '../lib/visitor-counter'
 
+  const en = document.documentElement.lang === 'en'
   const counts = document.querySelector<HTMLDListElement>('[data-visitor-counts]')
   const today = counts?.querySelector<HTMLElement>('[data-today]')
   const total = counts?.querySelector<HTMLElement>('[data-total]')
@@ -27,15 +30,15 @@ const endpoint = import.meta.env.PUBLIC_VISITOR_COUNTER_URL?.trim()
         if (!Number.isSafeInteger(result.today) || !Number.isSafeInteger(result.total)) {
           throw new Error('방문자 집계 결과 오류')
         }
-        const number = new Intl.NumberFormat('ko-KR')
-        today.textContent = `${number.format(result.today)}명`
-        total.textContent = `${number.format(result.total)}명`
+        const number = new Intl.NumberFormat(document.documentElement.lang)
+        today.textContent = `${number.format(result.today)}${en ? '' : '명'}`
+        total.textContent = `${number.format(result.total)}${en ? '' : '명'}`
         today.removeAttribute('aria-label')
         total.removeAttribute('aria-label')
       })
       .catch(() => {
-        today.setAttribute('aria-label', '집계를 불러올 수 없음')
-        total.setAttribute('aria-label', '집계를 불러올 수 없음')
+        today.setAttribute('aria-label', en ? 'Visitor count unavailable' : '집계를 불러올 수 없음')
+        total.setAttribute('aria-label', en ? 'Visitor count unavailable' : '집계를 불러올 수 없음')
       })
   }
 </script>

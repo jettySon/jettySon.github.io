@@ -1,0 +1,98 @@
+---
+import { render } from 'astro:content'
+import { languagePaths, locale, url } from '../../../lib/i18n'
+import { getPosts, categoryName, postUrl, coverUrl, postTags, relatedPosts, type Post } from '../../../lib/posts'
+import Blog from '../../../layouts/Blog.astro'
+import Meta from '../../../components/Meta.astro'
+import Icon from '../../../components/Icon.astro'
+import PostViews from '../../../components/PostViews.astro'
+export async function getStaticPaths() {
+  const paths = []
+  for (const { params } of languagePaths()) {
+    const posts = await getPosts(params.lang === 'en')
+    for (const [i, post] of posts.entries()) {
+      const series = post.data.series ? posts
+        .filter(item => item.data.series?.name === post.data.series?.name)
+        .sort((a, b) => a.data.series!.part - b.data.series!.part) : []
+      paths.push({
+        params: { ...params, id: post.id },
+        props: { post, series, related: relatedPosts(post, posts), next: posts[(i + 1) % posts.length] }
+      })
+    }
+  }
+  return paths
+}
+interface Props { post: Post; next: Post; related: Post[]; series: Post[] }
+const { post, next, series, related } = Astro.props
+const { en, t, page } = locale(Astro.params.lang)
+const part = (n: number) => en ? 'Part ' + n : n + '편'
+const { Content } = await render(post.entry)
+---
+<Blog {post} title={post.data.title} description={post.data.summary}>
+  <div class="crumb"><a href={page()}>{t('전체 글','All posts')}</a> / {categoryName(post)}{post.data.series && ` / ${post.data.series.name} ${part(post.data.series.part)}`}</div>
+  <article>
+    <h1>{post.data.title}</h1>
+    <div class="byline">
+      <Meta post={post}><PostViews postId={post.id} record /></Meta>
+      <button id="save" class="action" data-id={post.id} aria-pressed="false"><Icon name="mark" /><span>{t('글 저장','Save post')}</span></button>
+    </div>
+    {post.entry.collection === 'english' && post.entry.data.machineTranslated && (
+      <p class="translation-note">Machine translated from <a href={url('posts/' + post.id + '/?lang=ko')}>Korean</a>.</p>
+    )}
+    <img class="cover" src={coverUrl(post)} width="885" height="440" alt="" />
+    <div data-feed-body class:list={{ "dot-guide": post.id === "pickle-muse-dot" }}><Content /></div>
+    <div class="topics" aria-label={t('글 주제','Topics')}>
+      {postTags(post).map(tag => <a href={page('?search='+encodeURIComponent(tag))}>#{tag}</a>)}
+    </div>
+    {post.data.series && (
+      <nav class="series" aria-label={post.data.series.name + t(' 연재 목차', ' series')}>
+        <strong>{en ? 'Building ' + post.data.series.name : post.data.series.name + ' 개발기'}</strong>
+        {series.map(item => (
+          <a href={postUrl(item)} aria-current={item.id === post.id ? 'page' : undefined}>
+            <span>{part(item.data.series!.part)}</span>{item.data.title}
+          </a>
+        ))}
+      </nav>
+    )}
+    {related.length > 0 && <nav class="series" aria-label={t('관련 글','Related posts')}>
+      <strong>{t('관련 글','Related posts')}</strong>
+      {related.map(item => <a href={postUrl(item)}>{item.data.title}</a>)}
+    </nav>}
+    <div class="more">
+      <a class="link" href={page()}>{t('전체 글 보기','View all posts')}</a>
+      {!series.length && !related.length && next.id !== post.id && <a href={postUrl(next)}>{t('다음 글','Next post')} · {next.data.title}</a>}
+    </div>
+  </article>
+</Blog>
+<script>
+  import { readSaved, toggleSaved } from '../../../lib/saved'
+  const en = document.documentElement.lang === 'en'
+  const button = document.querySelector<HTMLButtonElement>('#save')!
+  const label = button.querySelector('span')!
+  const id = button.dataset.id!
+  function update() {
+    const saved = readSaved().has(id)
+    button.setAttribute('aria-pressed',String(saved))
+    label.textContent = saved ? (en ? 'Saved' : '저장됨') : (en ? 'Save post' : '글 저장')
+  }
+  button.onclick = () => {
+    try {toggleSaved(id);update()}
+    catch {label.textContent=en ? 'Check your browser storage' : '브라우저 저장소를 확인해 주세요'}
+  }
+  update()
+  window.addEventListener('pageshow',update)
+  window.addEventListener('storage',update)
+</script>
+
+<style>
+  .translation-note {font-size:.9rem; color:var(--muted)}
+  .topics {display:flex; flex-wrap:wrap; gap:.4rem 1rem; margin-top:2rem}
+  .topics a {color:var(--purple); padding:.3em 0; font-weight:600}
+  .topics a:hover {text-decoration:underline}
+  .series {margin-top: 2.5rem; padding: 1.25rem; background: var(--rail)}
+  .series strong {display: block; margin-bottom: .5rem; font-family: var(--pixel)}
+  .series a {display: flex; gap: .8rem; padding: .6rem 0; line-height: 1.55}
+  .series span {flex: none}
+  .series a[aria-current] {color: var(--purple); font-weight: 700}
+  .series a:hover {text-decoration: underline}
+</style>

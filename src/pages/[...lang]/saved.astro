@@ -1,0 +1,8 @@
+---
+import { languagePaths, locale } from '../../lib/i18n'
+import Blog from '../../layouts/Blog.astro'
+import List from '../../components/List.astro'
+export const getStaticPaths = languagePaths
+const { t } = locale(Astro.params.lang)
+---
+<Blog title={t('저장한 글', 'Saved posts')} active="saved/" description={t('이 브라우저에서 저장한 SHUR 슈르의 기술 블로그 글을 모아 봅니다.', 'Read the posts you bookmarked in this browser.')}><List mode="saved" /></Blog>

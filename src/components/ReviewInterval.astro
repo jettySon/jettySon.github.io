@@ -1,9 +1,13 @@
+---
+import { locale } from '../lib/i18n'
+const { t } = locale(Astro.params.lang)
+---
 <figure class="interval-demo">
-  <figcaption>‘보통’을 두 번 눌렀을 때</figcaption>
-  <label for="elapsed">두 평가 사이의 시간 <strong id="gap">3일</strong></label>
-  <input id="elapsed" type="range" min="1" max="144" step="1" value="72" aria-valuetext="3일" />
-  <div class="ends" aria-hidden="true"><span>1시간</span><span>6일</span></div>
-  <output for="elapsed">다음 복습까지 <strong id="interval">4일 5시간</strong></output>
+  <figcaption>{t('‘보통’을 두 번 눌렀을 때', 'Rating a card “Good” twice')}</figcaption>
+  <label for="elapsed">{t('두 평가 사이의 시간', 'Time between ratings')} <strong id="gap">{t('3일','3 days')}</strong></label>
+  <input id="elapsed" type="range" min="1" max="144" step="1" value="72" aria-valuetext={t('3일','3 days')} />
+  <div class="ends" aria-hidden="true"><span>{t('1시간','1 hour')}</span><span>{t('6일','6 days')}</span></div>
+  <output for="elapsed">{t('다음 복습까지','Until next review')} <strong id="interval">{t('4일 5시간','4 days 5 hours')}</strong></output>
 </figure>
 <style>
   figure {margin: 1.5rem 0; background: var(--rail); padding: clamp(16px, 4vw, 28px); border: 2px solid var(--outline)}
@@ -20,6 +24,10 @@
   const interval = document.querySelector('#interval')!
   function duration(hours: number) {
     const days = Math.floor(hours / 24)
+    if (document.documentElement.lang === 'en') {
+      const rest = hours % 24
+      return [days && days + (days === 1 ? ' day' : ' days'), rest && rest + (rest === 1 ? ' hour' : ' hours')].filter(Boolean).join(' ')
+    }
     return [days && days + '일', hours % 24 && hours % 24 + '시간'].filter(Boolean).join(' ')
   }
   slider.oninput = () => {
