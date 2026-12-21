@@ -32,6 +32,17 @@ export class VisitorCounter extends DurableObject {
       ON CONFLICT (period) DO UPDATE SET value = value + 1`, period)
   }
 
+  dailySummary() {
+    const now = Date.now()
+    return [0, 1, 2].map(offset => {
+      const date = koreanDate.format(new Date(now - offset * 86400000))
+      const { count } = this.sql.exec(
+        'SELECT COALESCE((SELECT value FROM counts WHERE period = ?), 0) AS count', date
+      ).one()
+      return { date, count }
+    })
+  }
+
   getCounts(id, byDay = true) {
     const today = byDay ? koreanDate.format(new Date()) : ''
     if (id) this.recordVisit(id, today)
@@ -57,6 +68,15 @@ export default {
     if (id !== null && !browserId.test(id)) return new Response(null, { status: 400, headers })
 
     const counter = env.VISITS.getByName(post ? `post:${post[1]}` : 'blog')
+    if (!post && request.method === 'GET' && request.headers.has('Authorization')) {
+      const input = new TextEncoder().encode(request.headers.get('Authorization'))
+      const digest = await crypto.subtle.digest('SHA-256', input)
+      const hex = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
+      if (hex !== '8f8f5360da78aaf2ef11c895301a6aaebf5c3453df7a1124a026138f1bf989d2') return new Response(null, { status: 403 })
+      const days = await counter.dailySummary()
+      const { total } = await counter.getCounts(null)
+      return Response.json({ days, total }, { headers })
+    }
     const counts = await counter.getCounts(id, !post)
     return Response.json(post ? { views: counts.total } : counts, { headers })
   }
