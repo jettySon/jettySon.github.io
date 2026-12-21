@@ -47,6 +47,10 @@ for(const page of pages){
   assert.equal(data.url,canonical,page)
   if(!page.startsWith('posts/')) continue
   assert.equal(data['@type'],'BlogPosting')
+  const listing = readFileSync('dist/'+(page.startsWith('en/') ? 'en/' : '')+'index.html','utf8')
+  assert.ok(listing.includes('href="'+new URL(canonical).pathname+'"'),page+' missing from homepage')
+  assert.equal((html.match(/<h1[ >]/g) ?? []).length,1,page+' needs one heading')
+  assert.doesNotMatch(html,/<meta name="robots" content="[^"]*noindex/i,page)
   assert.ok(data.headline && data.author.name && data.keywords.length && data.image === image,page)
   assert.ok(Number.isFinite(Date.parse(data.datePublished)),page)
   posts.push(canonical)

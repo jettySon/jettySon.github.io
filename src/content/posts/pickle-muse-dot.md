@@ -1,6 +1,5 @@
 ---
 title: "ChatGPT가 대신 전화하고 KTX 예매도 해 줄까? 한국에서 써 보는 Dot"
-seoTitle: "ChatGPT Dot 국내 사용법 — 전화 대행, 식당 예약, KTX 예매와 결제 가능 범위"
 tags: [ChatGPT, Dot, AI 에이전트, 전화 대행, 예매, 피클, Meta Muse]
 category: "개발 경험"
 summary: "매진된 KTX 취소표를 찾고, 식당에 대신 전화하고, 자는 동안 항공권 가격을 확인해 줄까? 한국에서 ChatGPT에 맡길 수 있는 일과 직접 마무리해야 하는 일을 실제 요청문으로 구분했다."
