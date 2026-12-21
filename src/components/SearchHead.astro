@@ -36,7 +36,7 @@ const structured = post ? {
 <link rel="canonical" href={canonical} />
 <link rel="alternate" hreflang="ko" href={new URL(url(path),home).href} />
 {(!post || post.hasEnglish) && <link rel="alternate" hreflang="en" href={new URL(url('en/'+path),home).href} />}
-<link rel="alternate" type="application/rss+xml" title={t('SHUR 슈르 기술 블로그','SHUR’s development blog')} href={page('rss.xml')} />
+<link rel="alternate" type="application/rss+xml" title={t('SHUR 슈르 기술 블로그','SHUR’s development blog')} href={new URL(page('rss.xml'),home).href} />
 {isHome && google && <meta name="google-site-verification" content={google} />}
 {isHome && naver && <meta name="naver-site-verification" content={naver} />}
 <meta property="og:type" content={post ? 'article' : 'website'} />

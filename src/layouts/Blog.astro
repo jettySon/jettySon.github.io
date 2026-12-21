@@ -31,7 +31,8 @@ const {title,active='',description=t('SHUR 슈르의 기술 블로그. 직접 �
   <script is:inline data-english={en || post?.hasEnglish === false ? undefined : other}
     data-counter={import.meta.env.PUBLIC_VISITOR_COUNTER_URL?.trim()} set:html={languageScript} />
   <SearchHead {title} {description} {active} post={Astro.props.post} />
-  <link rel="icon" href={url('images/chick.svg')} />
+  <link rel="icon" href={url('favicon.ico')} sizes="16x16 32x32 48x48 96x96" />
+  <link rel="icon" href={url('images/chick.svg')} type="image/svg+xml" sizes="any" />
   <script is:inline>
     try { if(localStorage.getItem('hyerim.theme')==='dark') document.documentElement.dataset.theme = 'dark' } catch {}
   </script>
