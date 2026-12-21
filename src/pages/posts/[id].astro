@@ -30,7 +30,7 @@ const { Content } = await render(post)
       <button id="save" class="action" data-id={post.id} aria-pressed="false"><Icon name="mark" /><span>글 저장</span></button>
     </div>
     <img class="cover" src={coverUrl(post)} width="885" height="440" alt="" />
-    <div data-feed-body><Content /></div>
+    <div data-feed-body class:list={{ "dot-guide": post.id === "pickle-muse-dot" }}><Content /></div>
     <div class="topics" aria-label="글 주제">
       {postTags(post).map(tag => <a href={url('?search='+encodeURIComponent(tag))}>#{tag}</a>)}
     </div>
