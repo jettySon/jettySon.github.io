@@ -36,15 +36,18 @@ test('The country endpoint returns only a language, with no shared cache', async
 
 const script = readFileSync('src/lib/language.js', 'utf8')
 const english = '/blog/en/posts/example/'
-async function visit({ saved, session, country, language = 'en-US', dataset = { english, counter }, search = '', hash = '' } = {}) {
+async function visit({ saved, session, hint, country, language = 'en-US', dataset = { english, counter }, search = '', hash = '' } = {}) {
   const calls = []
-  const style = {}
+  const root = { dataset: {}, style: {} }
   let redirect
   await runInNewContext(script, {
     URL, URLSearchParams, AbortSignal,
-    document: { currentScript: { dataset }, documentElement: { style }, addEventListener() {} },
+    document: { currentScript: { dataset }, documentElement: root, addEventListener() {} },
     localStorage: { getItem: () => saved },
-    sessionStorage: { getItem: () => session, setItem: (_, value) => { session = value } },
+    sessionStorage: {
+      getItem: key => key === 'shur.explicitLanguage' ? session : hint,
+      setItem(key, value) { if (key === 'shur.languageHint') hint = value }
+    },
     navigator: { language },
     location: { search, hash, replace: value => { redirect = value } },
     fetch(url) {
@@ -53,28 +56,32 @@ async function visit({ saved, session, country, language = 'en-US', dataset = { 
       return request(country)
     }
   })
-  assert.ok(!style.visibility)
-  return { redirect, session, calls }
+  assert.ok(!root.style.visibility)
+  return { redirect, suggested: 'suggestEnglish' in root.dataset, calls }
 }
 
-test('Country sets the first visit language and the tab reuses it', async () => {
-  const result = await visit({ country: 'US', language: 'ko-KR', search: '?search=Java' })
-  assert.deepEqual(result, { redirect: english + '?search=Java', session: 'en', calls: ['https://worker.example/language'] })
-  assert.equal((await visit({ country: 'KR' })).redirect, undefined)
-  assert.deepEqual((await visit({ session: 'ko' })).calls, [])
+test('Fresh visits keep the requested page regardless of the country or browser language', async () => {
+  for (const country of ['US', 'JP', 'XX', 'offline']) {
+    const result = await visit({ country })
+    assert.deepEqual(result, { redirect: undefined, suggested: true, calls: ['https://worker.example/language'] })
+  }
+  assert.deepEqual(await visit({hint:'en'}), {redirect:undefined, suggested:true, calls:[]})
+  assert.equal((await visit({ country: 'KR' })).suggested, false)
 })
 
-test('Manual choices win, and explicit English URLs and untranslated posts stay put', async () => {
-  assert.deepEqual(await visit({ saved: 'ko', session: 'en' }), { redirect: undefined, session: 'ko', calls: [] })
-  assert.equal((await visit({ saved: 'en', country: 'KR' })).redirect, english)
+test('Only explicit English choices redirect, preserving the search query', async () => {
+  assert.deepEqual(await visit({ saved: 'ko', session: 'en' }), { redirect: undefined, suggested: false, calls: [] })
+  assert.equal((await visit({ saved: 'en', search: '?search=Java' })).redirect, english + '?search=Java')
+  assert.equal((await visit({ session: 'en' })).redirect, english)
   assert.equal((await visit({ saved: 'en', dataset: { counter } })).redirect, undefined)
-  assert.equal((await visit({ search: '?lang=ko' })).redirect, undefined)
-  assert.equal((await visit({ hash: '#section' })).redirect, undefined)
+  assert.equal((await visit({ saved: 'en', search: '?lang=ko' })).redirect, undefined)
+  assert.equal((await visit({ saved: 'en', hash: '#section' })).redirect, undefined)
 })
 
-test('Unconfigured, offline and unknown locations use the browser language', async () => {
-  assert.equal((await visit({ language: 'ko-KR', country: 'offline' })).session, 'ko')
-  assert.equal((await visit({ language: 'fr-FR', country: 'XX' })).redirect, english)
-  assert.equal((await visit({ language: 'en', dataset: { english } })).redirect, english)
-  assert.equal((await visit({ language: 'ko', dataset: { english } })).redirect, undefined)
+test('Without a country lookup the browser locale only changes the suggestion', async () => {
+  for (const language of ['ko-KR','fr-FR','en-US']) {
+    const result = await visit({language, dataset: {english}})
+    assert.equal(result.redirect, undefined)
+    assert.equal(result.suggested, language !== 'ko-KR')
+  }
 })

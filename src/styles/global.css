@@ -25,6 +25,7 @@ i,svg,img{display:block}
 :lang(en) body, :lang(en) article p, :lang(en) .text p {letter-spacing:normal}
 .language{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--purple);font:700 .875rem var(--pixel);letter-spacing:0}
 .language svg{width:19px;height:19px}
+[data-suggest-english] .language{background:var(--rail);border-radius:8px;padding-inline:8px}
 .language:hover{text-decoration:underline;text-underline-offset:4px}
 .icon svg{width:1.38em;height:1.38em}
 .icon:hover,.tabs button:hover,.row:hover h2,.more a:hover{color:var(--purple)}
