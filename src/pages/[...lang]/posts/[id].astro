@@ -1,7 +1,7 @@
 ---
 import { render } from 'astro:content'
 import { languagePaths, locale, url } from '../../../lib/i18n'
-import { getPosts, categoryName, postUrl, coverUrl, postTags, relatedPosts, type Post } from '../../../lib/posts'
+import { getPosts, categoryName, postUrl, coverUrl, coverAlt, postTags, relatedPosts, type Post } from '../../../lib/posts'
 import Blog from '../../../layouts/Blog.astro'
 import Meta from '../../../components/Meta.astro'
 import Icon from '../../../components/Icon.astro'
@@ -39,7 +39,7 @@ const { Content } = await render(post.entry)
     {post.entry.collection === 'english' && post.entry.data.machineTranslated && (
       <p class="translation-note">Machine translated from <a href={url('posts/' + post.id + '/?lang=ko')}>Korean</a>.</p>
     )}
-    <img class="cover" src={coverUrl(post)} width="885" height="440" alt="" />
+    <img class="cover" src={coverUrl(post)} width="885" height="440" alt={coverAlt(post)} />
     <div data-feed-body class:list={{ "dot-guide": post.id === "pickle-muse-dot" }}><Content /></div>
     <div class="topics" aria-label={t('글 주제','Topics')}>
       {postTags(post).map(tag => <a href={page('?search='+encodeURIComponent(tag))}>#{tag}</a>)}

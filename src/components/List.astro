@@ -1,6 +1,6 @@
 ---
 import { locale, categories } from '../lib/i18n'
-import { getPosts, coverUrl, postTags, postUrl, categoryName } from '../lib/posts'
+import { getPosts, coverUrl, coverAlt, postTags, postUrl, categoryName } from '../lib/posts'
 import Meta from './Meta.astro'
 import PostViews from './PostViews.astro'
 interface Props { mode?: 'all' | 'projects' | 'saved' }
@@ -31,7 +31,7 @@ const tabs = Object.entries(categories)
         <Meta post={post}>{mode === 'all' && <PostViews postId={post.id} />}</Meta>
       </div>
       <div class="art">
-        <img src={coverUrl(post)} width="885" height="440" alt="" loading={i<3?'eager':'lazy'}/>
+        <img src={coverUrl(post)} width="885" height="440" alt={coverAlt(post)} loading={i<3?'eager':'lazy'}/>
       </div>
     </a>
   ))}

@@ -64,6 +64,9 @@ for(const page of pages){
   assert.equal(data.url,canonical,page)
   if(!route.startsWith('posts/')) continue
   assert.equal(data.inLanguage,en ? 'en' : 'ko-KR',page)
+  const cover = html.match(/<img class="cover"[^>]*alt="([^"]+)"/)?.[1]
+  assert.ok(cover?.trim(), page+' missing cover description')
+  assert.ok(html.includes('property="og:image:alt" content="'+cover+'"'),page)
   assert.ok(html.includes('data-feed-body'),page)
   assert.equal(data['@type'],'BlogPosting')
   const listing = readFileSync('dist/'+(page.startsWith('en/') ? 'en/' : '')+'index.html','utf8')

@@ -39,6 +39,23 @@ export const postUrl = (post: Post) => url((post.entry.collection === 'english' 
 export const categoryName = (post: Post) => post.entry.collection === 'english' ? categories[post.data.category] : post.data.category
 export const coverUrl = (post: Post) => url('images/' + post.data.cover + '.webp')
 
+const coverDescriptions: Record<string, [string, string]> = {
+  'archive-preview': ['태양과 별자리 그림이 펼쳐진 천문학 책', 'An open astronomy book with drawings of the Sun and constellations'],
+  'google-adk-2': ['코드와 데이터베이스 등 세 가지 도구에 연결된 Google ADK 2.0 로봇', 'A Google ADK 2.0 robot connected to three tools, including code and a database'],
+  'pickle-muse-dot': ['ChatGPT 로고와 Dot 글자 옆에 세 가지 할 일을 완료한 스마트폰 화면', 'ChatGPT Dot beside a phone showing three completed tasks'],
+  'remory-decks': ['리모리의 여행 영어 카드 12장과 JLPT N3 카드 8장이 담긴 덱 목록', 'Remory decks with 12 travel English cards and 8 JLPT N3 cards'],
+  'remory-finish': ['복습을 마치고 날개를 펼친 리모리의 하얀 새', 'Remory’s white bird spreading its wings after a review'],
+  'remory-review': ['복습한 카드의 기억 정도를 다시, 어려움, 보통, 쉬움 중에서 고르는 화면', 'A flashcard review with four ratings: Again, Hard, Good and Easy'],
+  remory: ['오늘의 복습 시작 버튼과 최근 7일 학습 기록이 있는 리모리 홈', 'Remory home screen with a review button and seven days of study history'],
+  worlds: ['지구 주위를 도는 INTJ, ESTP, ESFP, ISTJ 성격 유형 아이콘', 'INTJ, ESTP, ESFP and ISTJ personality icons orbiting Earth']
+}
+
+export function coverAlt(post: Post): string {
+  const en = post.entry.collection === 'english'
+  return coverDescriptions[post.data.cover]?.[en ? 1 : 0] ??
+    post.data.title + (en ? ' cover image' : ' 대표 이미지')
+}
+
 const topics = ['React','TypeScript','JavaScript','Java','Spring Boot','MySQL','Three.js',
   'Android','WebView','Cloudflare Workers','Vite','localStorage','CSS','GitHub Pages','Astro',
   '망각곡선','타로','점성술','MBTI','GPT','트랜잭션','UI','UX','API','SVG','MDX']
