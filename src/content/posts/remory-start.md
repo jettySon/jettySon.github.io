@@ -1,6 +1,6 @@
 ---
 title: "자격증 공부를 하다가 암기장 앱을 만들었다"
-seoTitle: "자격증 공부를 하다가 암기장 앱을 만들었다 | 리모리 개발기"
+seoTitle: "React로 암기장 앱 만들기 — 웹에서 Android WebView까지"
 tags: [리모리, React, TypeScript, Android, WebView, 암기장]
 category: "프로젝트"
 series: { name: "리모리", part: 1 }

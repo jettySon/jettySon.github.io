@@ -1,6 +1,6 @@
 ---
 title: "로그인하는 동안 다른 탭에서 카드 한 장을 더 풀었다면"
-seoTitle: "로그인하는 동안 다른 탭에서 카드 한 장을 더 풀었다면 | 리모리 비회원 데이터 이관"
+seoTitle: "비회원 데이터 로그인 시 이관하기 — localStorage 동시성과 중복 처리"
 tags: [리모리, localStorage, 데이터 이관, 동시성]
 category: "프로젝트"
 series: { name: "리모리", part: 3 }

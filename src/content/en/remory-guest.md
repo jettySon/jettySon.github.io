@@ -1,6 +1,6 @@
 ---
 title: "What if I review one more card in another tab while signing in?"
-seoTitle: "Migrating guest data and handling concurrent tabs in Remory"
+seoTitle: "Migrating guest data at login — localStorage races and duplicate requests"
 tags: [Remory, localStorage, Data migration, Concurrency]
 seriesName: "Remory"
 summary: "Once a guest’s decks and review history reach the server, when is it safe to clear the browser copy? I followed a duplicate request and a race between two tabs."

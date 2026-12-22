@@ -1,5 +1,6 @@
 ---
 title: "Redesigning Remory’s home button, deck picker and study history"
+seoTitle: "Flashcard app UX — Redesigning navigation, deck selection and study history"
 tags: [Remory, UI, UX, Flashcards]
 seriesName: "Remory"
 summary: "Why did I undo a button animation almost immediately? How changing “1 card” led to a deck picker, and how review history ended up on one line inside the card."

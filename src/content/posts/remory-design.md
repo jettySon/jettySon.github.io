@@ -1,5 +1,6 @@
 ---
 title: "리모리 화면 개선기 — 홈 버튼, 덱 선택, 학습 기록"
+seoTitle: "암기장 앱 UI·UX 개선기 — 홈 버튼, 덱 선택, 학습 기록"
 tags: [리모리, UI, UX, 암기장]
 category: "프로젝트"
 series: { name: "리모리", part: 4 }

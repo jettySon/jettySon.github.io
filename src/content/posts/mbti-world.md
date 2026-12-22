@@ -1,5 +1,6 @@
 ---
 title: "릴스에서 INFP만 사는 세상을 보고 만든 ‘지구가 16개라면’"
+seoTitle: "같은 MBTI만 사는 세상은 어떨까? GPT로 만든 16개의 지구"
 tags: [JavaScript, Cloudflare Workers, MBTI, GPT]
 category: "프로젝트"
 summary: "나와 같은 MBTI인 사람들만 모여 살면 어떨까? GPT로 만든 시나리오를 웹에서 비교할 수 있게 만들고 Cloudflare Workers에 배포했다."

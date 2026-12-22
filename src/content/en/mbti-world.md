@@ -1,5 +1,6 @@
 ---
 title: "A Reel about a world of INFPs inspired What If There Were 16 Earths?"
+seoTitle: "What if everyone had the same MBTI type? 16 worlds imagined with GPT"
 tags: [JavaScript, Cloudflare Workers, MBTI, GPT]
 summary: "What would life be like if everyone had my MBTI type? I built a site to compare GPT-generated stories and deployed it on Cloudflare Workers."
 ---

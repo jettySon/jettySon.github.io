@@ -1,6 +1,6 @@
 ---
 title: "Getting started with Google ADK 2.0 — How do AI agents use tools?"
-seoTitle: "Google ADK 2.0 explained with a Java example of an AI agent and a graph workflow"
+seoTitle: "Google ADK 2.0 in Java — Tool calling and graph workflows for AI agents"
 tags: [Google ADK, AI agents, Java, Gemini, Function calling, Workflows, Remory]
 summary: "Using a flashcard app, I explore how chatbots and agents differ, how function calling works and how to add branching and user approval with ADK 2.0 for Java."
 ---

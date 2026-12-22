@@ -1,6 +1,6 @@
 ---
 title: "Can ChatGPT call a restaurant or book a KTX ticket for me? Using Dot in Korea"
-seoTitle: "Using ChatGPT Dot in Korea for calls, restaurant bookings, KTX tickets and payments"
+seoTitle: "Can ChatGPT Dot call restaurants or book KTX tickets in Korea?"
 tags: [ChatGPT, Dot, AI agents, Phone calls, Bookings, Pickle, Meta Muse]
 summary: "Can Dot catch a cancellation on a sold-out train, call a restaurant or track airfares overnight? These sample prompts show what you can delegate in Korea and where you still need to step in."
 ---

@@ -1,5 +1,6 @@
 ---
 title: "Planning the Star Archive, a site that reads the sky alongside tarot cards"
+seoTitle: "Planning an AI fortune-telling site that combines astrology and tarot"
 tags: [Star Archive, Planning, Astrology, Tarot, Algorithms]
 summary: "I wanted a site that reads the sky at birth, the sky today and the cards I draw. My first questions were how much AI calls would cost and where to find sources for the readings."
 ---

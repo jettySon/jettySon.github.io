@@ -1,7 +1,8 @@
 ---
 title: "What is harness engineering? How I put it to work in the Star Archive"
+seoTitle: "What is harness engineering? A practical example for AI coding agents"
 tags: [Harness engineering, AI agents, Testing, Star Archive, Tarot]
-summary: "Who checks an AI agent’s work? I changed one line of this blog’s search code to see how a feedback loop works, then traced the instructions, commands and tests I set up for the Star Archive."
+summary: "How does harness engineering differ from prompt and context engineering? A search experiment and a real project show how AI coding agents use AGENTS.md and automated tests to check their work."
 ---
 
 Suppose I ask an AI agent to fix search on my blog. A little later it tells me it changed the code and the tests passed.
@@ -26,7 +27,7 @@ A coding agent may already come with tools for reading files and running command
 
 The three work together. Once the checks are in place, another agent working on search in a new conversation can use the same criteria.
 
-## What does it look like in practice?
+## How does harness engineering work in practice?
 
 In [OpenAI’s account of building with Codex](https://openai.com/index/harness-engineering/), the team kept `AGENTS.md` short and used it as a table of contents for more detailed design documents. Agents could launch the application, drive a browser and inspect logs to check UI changes.
 
@@ -42,7 +43,7 @@ Drawing on those examples, here’s how I’d approach one feature in a small pr
 
 Going back and forth between steps 3 and 4 is the **feedback loop**. I changed one line to see it in action.
 
-## A one-line experiment with search
+## Harness engineering example — Building a feedback loop with a search test
 
 Say I search this blog for `테스트 실패` (“test failure”). Should I see a post that contains “test” but never mentions “failure”?
 
@@ -72,7 +73,7 @@ I made the change myself for this experiment. When I delegate the job, the failu
 
 So is it enough to write lots of tests? In the Star Archive, I had a few decisions to make before the first test ran.
 
-## How I applied this to the Star Archive
+## A real project — How I set up checks for the Star Archive
 
 The Star Archive is a site that reads tarot cards alongside the sky at the time of your birth. The AI agent in this story is the development tool that reads and changes the source code. The feature that writes readings for visitors is a separate part of the project.
 
@@ -149,7 +150,7 @@ Zero failures both times. One of the two tests skipped on the first run was **th
 
 The current check would still miss “Look at the card beside it.” Someone still has to read the passage and decide whether it makes sense for a single card.
 
-## Where I’d start on a new project
+## How to get started with harness engineering
 
 I’d pick one rule I’ve had to explain to an agent at least twice. On this blog, it would be the rule that posts must contain every word in the query. Here’s a prompt I could use.
 

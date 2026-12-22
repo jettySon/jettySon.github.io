@@ -1,6 +1,6 @@
 ---
 title: "I sat down to study for a certification and built a flashcard app"
-seoTitle: "Building Remory with React and Android WebView while studying for a certification"
+seoTitle: "Building a flashcard app with React and Android WebView"
 tags: [Remory, React, TypeScript, Android, WebView, Flashcards]
 seriesName: "Remory"
 summary: "I clicked the bulk import button, opened Excel and drew a blank. Here’s how I redesigned card entry and brought Remory from the web to Android."
