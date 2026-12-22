@@ -66,10 +66,13 @@ export default function searchFiles() {
           articles.push({ data, canonical, body })
         }
         if (!base) throw Error('Missing homepage canonical')
-        await writeFile(join(root,'robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: '+new URL('sitemap.xml',base).href+'\n')
+        locations.sort()
+        const maps = ['sitemap.xml', 'sitemap.txt'].map(file => 'Sitemap: '+new URL(file,base).href)
+        await writeFile(join(root,'robots.txt'), ['User-agent: *','Allow: /','',...maps,''].join('\n'))
+        await writeFile(join(root,'sitemap.txt'), locations.join('\n')+'\n')
         await writeFile(join(root,'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n'+
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
-          locations.sort().map(link => '<url><loc>'+xml(link)+'</loc></url>').join('\n')+'\n</urlset>')
+          locations.map(link => '<url><loc>'+xml(link)+'</loc></url>').join('\n')+'\n</urlset>')
         articles.sort((a,b) => Date.parse(b.data.datePublished)-Date.parse(a.data.datePublished) ||
           (b.data.position ?? 0)-(a.data.position ?? 0))
         for (const [language, path, title, description] of [

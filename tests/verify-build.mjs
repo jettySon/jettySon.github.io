@@ -35,6 +35,9 @@ const sitemap = readFileSync('dist/sitemap.xml','utf8')
 const links = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1])
 const posts = { ko: [], en: [] }
 assert.ok(readFileSync('dist/robots.txt','utf8').includes('Sitemap: '+home+'sitemap.xml'))
+assert.ok(readFileSync('dist/robots.txt','utf8').includes('Sitemap: '+home+'sitemap.txt'))
+assert.deepEqual(readFileSync('dist/sitemap.txt','utf8').trimEnd().split('\n'), links)
+assert.equal(new Set(links).size, links.length)
 assert.equal(links.length, pages.length-2)
 for(const page of pages){
   const html = readFileSync('dist/'+page,'utf8')
