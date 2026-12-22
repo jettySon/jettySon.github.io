@@ -1,108 +1,160 @@
 ---
-title: "But I only drew one card! Harness engineering in the Star Archive"
-tags: [Harness engineering, AI agents, Star Archive, Tarot, Testing]
-summary: "My one-card tarot reading asked me to consider another card. I kept that sentence in a test and ran it against all 78 cards, upright and reversed."
+title: "What is harness engineering? How I put it to work in the Star Archive"
+tags: [Harness engineering, AI agents, Testing, Star Archive, Tarot]
+summary: "Who checks an AI agent’s work? I changed one line of this blog’s search code to see how a feedback loop works, then traced the instructions, commands and tests I set up for the Star Archive."
 ---
+
+Suppose I ask an AI agent to fix search on my blog. A little later it tells me it changed the code and the tests passed.
+
+Should I open the blog and try a few queries? I could. But if I keep trying the same queries, **could the agent run those checks while it works and fix anything it gets wrong?**
+
+The first commit to the [Star Archive](../star-archive-design/) API set up the development environment and a verification harness. The API for looking up celestial positions came third. To explain what I set up before building that first feature, I’ll start with search on this blog.
+
+## What is harness engineering?
+
+**Harness engineering is the work of designing and improving the environment in which an AI agent takes a goal, acts on it, checks the outcome and corrects mistakes.**
+
+The model uses the information it has to decide what to do next. It might decide to find the search function or run a particular test. The software around the model searches the repository, runs the command and feeds the failing line back to the model. That environment is the **harness**.
+
+A coding agent may already come with tools for reading files and running commands. What can I add as the developer of the project? It helps to look at the prompt, the context and the harness for the same task.
+
+| What I provide | An example from this blog |
+| --- | --- |
+| A prompt that sets the goal | “Fix the extra results I get when I search for two words.” |
+| Context for making decisions | A rule and examples showing that a post must contain every word in a space-separated query. |
+| A way for the agent to check its work | Turn those examples into tests, document the command and make the failing inputs available to the agent so it can try again. |
+
+The three work together. Once the checks are in place, another agent working on search in a new conversation can use the same criteria.
+
+## What does it look like in practice?
+
+In [OpenAI’s account of building with Codex](https://openai.com/index/harness-engineering/), the team kept `AGENTS.md` short and used it as a table of contents for more detailed design documents. Agents could launch the application, drive a browser and inspect logs to check UI changes.
+
+In [Anthropic’s work on long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents), a startup script, a feature list and a progress log helped work continue across sessions. An agent picking up the project could check that existing features worked, then tackle one item on the list.
+
+Drawing on those examples, here’s how I’d approach one feature in a small project.
+
+1. **Define what done means.** I decide which inputs should produce which outputs and what behavior must stay intact.
+2. **Check the current behavior.** The agent reads the relevant docs and code, then tries the input that triggers the problem.
+3. **Change one thing.** The agent runs a test or repeats the same actions in a browser.
+4. **Use the result to decide what to do next.** If the output is wrong, the agent examines the input and the actual result, then revises the code. If the requirement is ambiguous, I make the call.
+5. **Leave something useful for the next task.** A new edge case goes in a test, a decision and its rationale in the docs, and any outstanding checks in the work log.
+
+Going back and forth between steps 3 and 4 is the **feedback loop**. I changed one line to see it in action.
+
+## A one-line experiment with search
+
+Say I search this blog for `테스트 실패` (“test failure”). Should I see a post that contains “test” but never mentions “failure”?
+
+On this blog, both words have to appear. Strip away case and whitespace handling from the [search function](https://github.com/jettySon/jettySon.github.io/blob/0b4447e4d67448ff4de9308b59cfd5b9aef08819/src/lib/filter.mjs) and you get this line.
+
+```js
+words.every(word => text.includes(word))
+```
+
+With `every`, all words must be present. In a copy of the code, I changed it to `some`. Now a single word is enough. Both versions work if the post contains both words. **The input that tells them apart is a post containing just one word.**
+
+The [existing test](https://github.com/jettySon/jettySon.github.io/blob/0b4447e4d67448ff4de9308b59cfd5b9aef08819/tests/blog.test.mjs) has exactly that case. The arguments are the post’s category, the selected category, the text to search and the query. The `!` means the post should be excluded.
+
+```js
+assert.ok(!matches('회고', '전체', '테스트', '테스트 실패'))
+```
+
+You can run just the search test from the blog repository.
+
+```sh
+node --test --test-name-pattern="Search and category work together" tests/blog.test.mjs
+```
+
+With `some`, the test failed on that assertion. I restored `every`, ran the same command and watched it pass.
+
+I made the change myself for this experiment. When I delegate the job, the failure message I just saw becomes input for the agent’s next decision. A vague report that search feels off has become a specific question. **Why did a post containing only “test” match “test failure”?**
+
+So is it enough to write lots of tests? In the Star Archive, I had a few decisions to make before the first test ran.
+
+## How I applied this to the Star Archive
+
+The Star Archive is a site that reads tarot cards alongside the sky at the time of your birth. The AI agent in this story is the development tool that reads and changes the source code. The feature that writes readings for visitors is a separate part of the project.
+
+### 1. I defined where the agent should work
+
+The API and frontend repositories each have an `AGENTS.md`. The API instructions limit work to the `api` directory and tell the agent to leave the neighboring UI code and card artwork alone. These are written instructions. Enforcing a hard limit on file changes takes write restrictions in the execution environment.
+
+The [API instructions](https://github.com/jettySon/the_star_archive_api/blob/3f6379625156502662475067e5c86955e4cc9511/AGENTS.md) and documentation index help answer questions as they come up.
+
+| Question | Where to look in the API project |
+| --- | --- |
+| What requests should this feature accept and what should it return? | Request and response formats in `docs/api-contract.yaml` |
+| Why did we design it this way? | Decisions and rationale in `docs/decisions/` |
+| Which checks should I run? | Commands and expected results by change in `docs/verification.md` |
+| Where should the next person pick up? | Local work logs based on `docs/exec-plans/TEMPLATE.md` |
+
+For example, I wanted the rules for drawing cards to stay in plain Java. I documented the rule and added an [ArchUnit test](https://github.com/jettySon/the_star_archive_api/blob/3f6379625156502662475067e5c86955e4cc9511/src/test/java/dev/stararchive/api/harness/ArchitectureTest.java). If domain code uses Spring or SQL classes directly, the check fails. The docs explain where the code belongs. The test points to the class that broke the rule.
+
+### 2. I matched the checks to the change
+
+The API’s [verification guide](https://github.com/jettySon/the_star_archive_api/blob/3f6379625156502662475067e5c86955e4cc9511/docs/verification.md) explains when to use each command.
+
+```sh
+./scripts/harness.sh verify
+./scripts/harness.sh verify-db
+./scripts/harness.sh smoke
+```
+
+- **`verify`** builds the Java code and checks dependency rules and API requests and responses, among other things.
+- **`verify-db`** starts a temporary MySQL instance to test writing and reading data. It can’t complete without Docker.
+- **`smoke`** starts the packaged application and checks that the server comes up and key endpoints respond as expected.
+
+When I look up a draw again in the same session, I should get the same card in the same orientation. A test of the selection function alone could miss a card saved upright and read back reversed. That’s why changes to persistence also call for `verify-db`. [GitHub Actions](https://github.com/jettySon/the_star_archive_api/blob/3f6379625156502662475067e5c86955e4cc9511/.github/workflows/verify.yml) runs both `verify-db` and `smoke`.
+
+### 3. I decided what counts as evidence
+
+A file in the API repository puts the Sun at 123.456 degrees. I made up that number to test the data format. An input prepared in advance for repeated use in tests is called a **fixture**.
+
+If I read the file and get 123.456 degrees, have I calculated the Sun’s position accurately?
+
+All I’ve established is that I read the number correctly. I separated the examples I made up from the reference data in the [harness directory](https://github.com/jettySon/the_star_archive_api/tree/3f6379625156502662475067e5c86955e4cc9511/harness).
+
+- `fixtures/` holds synthetic inputs. A test checks that the data is labeled for format checks.
+- `reference/` holds data from NASA’s JPL Horizons and the conditions used to request it. I can calculate coordinates for the same instant and measure how far they are from the reference.
+
+When I ask an agent to check the calculations, I can trace what it verified back to the data it used.
+
+### 4. I turned a mistake I noticed into a test
+
+One version of the daily reading, where you draw a single card, had this line.
 
 > Pick one thing to explore about “beginnings” in the “card of the day” position. Consider it alongside the question in the other position.
 
-What other position? **I only drew one card.**
+What other position? I only drew one card.
 
-[The Star Archive](../star-archive-design/) is a site I’m building that reads tarot cards alongside the sky at the time of your birth. In a spread with several cards, each position can pose a different question. The first card might describe the situation you’re in, and the second might point to something you’ve overlooked.
-
-The daily reading I was working on had exactly one position. There wasn’t even a way to draw another card.
-
-That awkward sentence is still in the codebase. Open the frontend test file and you’ll find it under the name `oldEnding`. The next time an AI agent works on this code, it can reproduce the problem without me having to explain it again.
-
-## What can an agent learn when it starts a new task?
-
-My first commit to the Star Archive API set up the development environment and the verification harness. The second added tests for comparing celestial positions. The API for looking up those positions came third.
-
-Working with an AI agent that could edit code and run tests raised three questions for me. **Where would an agent starting a fresh conversation look for instructions? What could it run? What could it actually claim to have verified?** For me, harness engineering meant putting the answers in the project itself.
-
-For example, there’s a file in the API repository that puts the Sun at 123.456 degrees. I made up that number to test the data format. Successfully reading it back tells me nothing about the accuracy of the calculation.
-
-I spelled out what synthetic data can establish in [AGENTS.md](https://github.com/jettySon/the_star_archive_api/blob/3f6379625156502662475067e5c86955e4cc9511/AGENTS.md). The file itself is marked as synthetic, and a test checks that label. I keep the reference data from NASA’s Jet Propulsion Laboratory in a separate directory for comparisons with calculated positions.
-
-The checks also depend on what changed. For Java code, the command is `./scripts/harness.sh verify`. Changes to how we store data also need `verify-db`, which starts a temporary MySQL instance. If Docker won’t start, the work log should say that the database checks are still outstanding.
-
-That’s a lot to repeat in every prompt. So `AGENTS.md` links to a [guide to the checks for each kind of change](https://github.com/jettySon/the_star_archive_api/blob/3f6379625156502662475067e5c86955e4cc9511/docs/verification.md). The work plan template has separate spaces for the acceptance criteria I set before a change and what I actually verified afterward.
-
-Even with all that in place, there was still room for an “other position” to slip into a one-card reading.
-
-## I’d checked all 78 cards in both directions
-
-An upright tarot card and its reversed counterpart have different readings. That makes 156 cases for the daily reading alone.
-
-If I kept drawing cards in the UI, I could be waiting a long time for the last one. The [API checks](https://github.com/jettySon/the_star_archive_api/commit/56b3b2dcf43b1421036b1d64cb2ac57912a1d9fe) fix the position and orientation of each card in advance, select the desired position and request a reading. They check that the response contains the card I picked, that the evidence and citations match the source material, and that fetching the reading again returns the same result.
-
-Would these checks catch the sentence at the top of this post? Here’s one line that checks the passage tying the clues together.
+The [API checks](https://github.com/jettySon/the_star_archive_api/commit/56b3b2dcf43b1421036b1d64cb2ac57912a1d9fe) covered all 78 cards upright and reversed, or 156 cases. They checked the selected card against the response and verified the supporting evidence and citations. Here’s one condition on the passage tying the clues together.
 
 ```java
 assertThat(result.path("synthesis").path("text").asText()).isNotBlank();
 ```
 
-“Consider it alongside the question in the other position” is a perfectly nonempty sentence. With the right card and citations, a response containing it could pass.
+“Consider it alongside the question in the other position” is a perfectly nonempty sentence. Running that assertion 156 times won’t catch the problem.
 
-When I counted 156 cases, I was counting **combinations of cards and orientations**. I still hadn’t read 156 endings to see whether they made sense for someone holding a single card.
+In the [frontend test](https://github.com/jettySon/the_star_archive_front/commit/d2a6296b6efc7b3dd3bcf7d79ee05db9b8a48875), I deliberately fed the same bad ending into all 156 cases. After selecting the one-card reading, I checked that the phrase “the question in the other position” was gone. Separate checks made sure the replacement left multi-card spreads and valid endings alone.
 
-## I put the same mistake into 156 readings
+While writing this post, I ran the same test file twice. On the second run, I set `STAR_REVIEWED_INPUT` to the path of the reviewed card data.
 
-On the frontend, I tried turning the exercise around. I changed the card and its orientation each time, but deliberately gave every reading the same bad ending. Could the code still produce a passage that made sense for one card?
-
-Here’s a simplified version of the loop body from [the test I added](https://github.com/jettySon/the_star_archive_front/commit/d2a6296b6efc7b3dd3bcf7d79ee05db9b8a48875).
-
-```js
-const report = fixture(row.cardId, row.orientation, row.summary)
-report.synthesis = { text: oldEnding }
-
-const result = reviewedDaily(report) ?? singlePositionFallback(report)
-
-assert.ok(result?.length)
-assert.doesNotMatch(result.join(' '), /다른 자리의 질문/)
-```
-
-The expression on the last line looks for the Korean phrase “the question in the other position.” That can be perfectly good advice in a multi-card spread. And even a one-card reading might already have a good ending. I added separate checks that the replacement function leaves things alone when there are two cards, the ending is different, or the evidence doesn’t match the card’s orientation.
-
-When I tried the upright Ace of Wands, I got this passage.
-
-> If you suddenly feel like making a picture book, you might spend the afternoon sketching a character for the first page in the corner of a sheet of paper.
-
-I turned the same card upside down.
-
-> If the rehearsal room is booked solid on the day you want to practice, what’s holding you back might be the space, not your motivation.
-
-Only a handful of the 156 cases had scenes like these. Five already had their own passages, and I added four more. The remaining 147 used the basic interpretation for that card and orientation. I kept those counts in the test, too. If I accidentally switched all 156 cases to the basic interpretation, the phrase “the question in the other position” would still be gone.
-
-## I ran the test file twice
-
-While writing this post, I ran the same frontend test file twice. The first time, I supplied just the file name.
-
-```sh
-node --test test/reviewed-daily.test.mjs
-```
-
-The second time, I set `STAR_REVIEWED_INPUT` to the path of the card data I’d reviewed for that release.
-
-| Input supplied | Passed | Failed | Skipped |
+| Test input | Passed | Failed | Skipped |
 | --- | ---: | ---: | ---: |
-| None | 2 | 0 | 2 |
+| No card data | 2 | 0 | 2 |
 | Reviewed card data | 4 | 0 | 0 |
 
-Zero failures both times. One of the two tests skipped on the first run was **the one that goes through all 156 cases**.
+Zero failures both times. One of the two tests skipped on the first run was **the one covering all 156 cases**. That’s why I want the agent to report the command, the data it used and any checks it skipped.
 
-Now when an agent tells me the tests passed, I’m interested in the next line. Which data did it use? Did it skip anything?
+The current check would still miss “Look at the card beside it.” Someone still has to read the passage and decide whether it makes sense for a single card.
 
-The frontend’s `AGENTS.md` points to `VERIFICATION.md`, which explains how to supply the card data. If the agent can’t access that file in its environment, here’s how I’d like it to report the first run.
+## Where I’d start on a new project
 
-> I checked the replacement conditions with synthetic data. The approved card data was unavailable, so two tests were skipped, including the one covering all 156 readings.
+I’d pick one rule I’ve had to explain to an agent at least twice. On this blog, it would be the rule that posts must contain every word in the query. Here’s a prompt I could use.
 
-## The next card I’d change
+> When I search for two words, exclude posts containing just one. Check whether an existing test covers that case. If it’s missing, add a test that reproduces it. If search behaves incorrectly, fix it and rerun the same test. Tell me which command you ran, what happened and what you couldn’t verify.
 
-Suppose I wrote a scene for the upright Six of Cups, the example from [my first plans for the Star Archive](../star-archive-design/). The number of basic interpretations would drop from 147 to 146, and the test would fail.
+I’d keep the rule and the test command in the repository. Then I’d start a fresh conversation and ask, “What should you check before changing search?” If the agent can find the rule and run the relevant test, I’ve got a small working harness.
 
-If the agent simply changed the expected count to 146, I’d still have no idea which card changed. Next time, I’d start by writing a test that looks for the new scene on the upright Six of Cups and the original reading on the reversed card.
-
-The current regular expression would also miss “Look at the card beside it.” And I still need to read the new scene myself to decide whether it captures the longing I see in the Six of Cups.
-
-Building the Star Archive has made me think about where to keep a sentence once I’ve reviewed it. The picture book stayed in the reading for the Ace of Wands. The advice to look at another card stayed in the test, so I can make the same mistake again on demand.
+In the Star Archive, noticing one awkward reference to “the other position” saved me from looking for that same phrase 156 times. Now when an agent makes a mistake, I ask myself one more question. **Will I have to catch this by eye again, or can I give the agent a way to spot it while it works?**
