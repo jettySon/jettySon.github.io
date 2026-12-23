@@ -133,19 +133,6 @@ article img{max-width:100%}
 #sky span{position:relative}
 
 /* 작업실과 메뉴 */
-.project-status {
-  display: inline-block;
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: #fff0c9;
-  color: #754707;
-  font-size: .75rem;
-  font-weight: 650;
-  line-height: 1.4;
-  letter-spacing: normal;
-  white-space: nowrap;
-}
-[data-theme=dark] .project-status {background: #473620; color: #ffda87}
 .sidebar-menu {display: contents}
 aside {
   --pixel-ink: #40335e;
@@ -305,7 +292,7 @@ aside nav a[aria-current]::after {
     0 2px var(--outline), inset 0 2px #ffffff45;
 }
 :root[data-theme=dark] {--outline: #af96de; --shade: #503d78}
-.brand, aside nav a, .project-shortcuts, .visitor-counts, .project-status,
+.brand, aside nav a, .project-shortcuts, .visitor-counts,
 main > h1, main > h1:has(+ #search-panel), #count, .project-posts-title, .tabs button, .category {
   font-family: var(--pixel);
   letter-spacing: 0;
@@ -318,8 +305,7 @@ aside, .sidebar-menu {
   background-size: 12px 12px;
 }
 .art {box-shadow: var(--frame); border: 4px solid var(--bg); border-radius: 0}
-aside nav a, .project-status {border-radius: 0}
-.project-status {box-shadow: 0 0 0 1px #b77723; padding: 2px 5px}
+aside nav a {border-radius: 0}
 aside nav {border-top-style: dashed}
 .project-shortcuts a:hover svg {transform: translateY(-2px)}
 @media (min-width: 851px) {

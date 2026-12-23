@@ -1,15 +1,17 @@
 ---
 import { languagePaths, locale, url } from '../../lib/i18n'
+import { starArchiveUrl } from '../../lib/projects'
 import Blog from '../../layouts/Blog.astro'
 import Sky from '../../components/Sky'
 export const getStaticPaths = languagePaths
 const { en, t } = locale(Astro.params.lang)
 ---
-<Blog title={t('실험실', 'Lab')} active="lab/" description={t('Three.js로 구현한 별도서관 하늘 지도를 직접 움직여 보고 화면 안내 방식에 따른 차이를 비교해 보세요.', 'Explore the Star Archive sky map in Three.js and see how a small hint changes the experience.')}>
+<Blog title={t('실험실', 'Lab')} active="lab/" description={t('Three.js로 구현한 별도서관 하늘 지도를 직접 움직여 보고 화면 안내 방식에 따른 차이를 비교해 보세요.', 'Explore the sky map from My Star Archive in Three.js and see how a small hint changes the experience.')}>
   <h1>{t('실험실','Lab')}</h1>
   <article class="experiment">
     <h2>{t('하늘 지도의 첫 움직임','Your first move on the sky map')}</h2>
     <p>{t('안내를 켜고 끄며 첫인상을 비교해 보세요. 마우스와 터치, 키보드의 좌우 방향키로 지도를 움직일 수 있어요.', 'Try the map with and without the hint. Drag with a mouse or a finger, or use the left and right arrow keys.')}</p>
     <Sky {en} client:visible image={url('images/galaxy.webp')} />
+    <p><a class="link" href={starArchiveUrl}>{t('별도서관에서 오늘의 운세 보기', 'Get today’s reading at My Star Archive')} ↗</a></p>
   </article>
 </Blog>

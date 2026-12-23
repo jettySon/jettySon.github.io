@@ -1,10 +1,11 @@
 ---
 import { languagePaths, locale, url } from '../../lib/i18n'
+import { starArchiveUrl } from '../../lib/projects'
 import Blog from '../../layouts/Blog.astro'
 export const getStaticPaths = languagePaths
 const { en, t, page } = locale(Astro.params.lang)
 ---
-<Blog title={t('소개', 'About')} active="about/" description={t('풀스택 개발자 SHUR 슈르입니다. 암기장 리모리와 MBTI 웹 콘텐츠 ‘지구가 16개라면’을 만든 계기와 블로그에 쓰는 이야기를 소개합니다.', 'Meet SHUR, the full-stack developer behind Remory and What If There Were 16 Earths?')}>
+<Blog title={t('소개', 'About')} active="about/" description={t('풀스택 개발자 SHUR 슈르입니다. 별도서관, 리모리, ‘지구가 16개라면’을 만든 계기와 블로그에 쓰는 이야기를 소개합니다.', 'Meet SHUR, the full-stack developer behind My Star Archive, Remory and What If There Were 16 Earths?')}>
   <h1>{t('소개','About')}</h1>
   <article class="intro">
     {en ? <>
@@ -22,7 +23,8 @@ const { en, t, page } = locale(Astro.params.lang)
       <p>I sat down to answer practice questions and ended up making Excel templates.</p>
       <p>The Remory website is live, and I’m still testing the mobile app. I plan to launch it on Android first.</p>
       <h2><img src={url('images/about/star.svg')} width="32" height="32" alt="" />Lately I’ve been stargazing, too</h2>
-      <p>I’m also building the <a class="link" href={page('projects/')}>Star Archive</a>. I wondered what would happen if I read someone’s birth chart alongside tarot cards. Somehow I ended up calculating where the Moon was when they were born. So far, only the sky map is public.</p>
+      <p>I wondered what it would be like to read a birth chart alongside tarot cards. Somehow I ended up calculating where the Moon was when I was born. That’s how I built <a class="link" href={starArchiveUrl}>My Star Archive</a>.</p>
+      <p>Draw a card for today’s reading, or <a class="link" href={starArchiveUrl + '#oracle'}>write a letter</a> about what’s on your mind. Pick three cards and you’ll get a letter back.</p>
     </> : <>
     <h2><img src={url('images/chick.svg')} width="32" height="32" alt="" />안녕하세요. 슈르입니다</h2>
     <p>예약 시스템이랑 학습 관리 서비스를 개발하고 운영하는 풀스택 개발자입니다. 주로 Java와 Spring Boot로 서버를 만들고, 화면은 Vue랑 React로 만들어요.</p>
@@ -38,7 +40,8 @@ const { en, t, page } = locale(Astro.params.lang)
     <p>분명 문제를 풀려고 앉았는데 어느새 엑셀 양식을 만들고 있더라구요.</p>
     <p>리모리 사이트는 공개했고, 앱은 아직 테스트 단계예요. 안드로이드 앱부터 출시할 예정이에요.</p>
     <h2><img src={url('images/about/star.svg')} width="32" height="32" alt="" />요즘은 별도 보고 있어요</h2>
-    <p><a class="link" href={page('projects/')}>별도서관</a>이라는 서비스도 만들고 있어요. 태어난 날의 별자리랑 타로 카드를 같이 보면 어떨까 싶어서 시작했는데, 어쩌다 보니 태어났을 때 달이 어디에 있었는지까지 계산하고 있습니다. 지금은 하늘 지도만 공개해 뒀어요.</p>
+    <p>태어난 날의 별자리랑 타로 카드를 같이 보면 어떨까 싶었어요. 어쩌다 보니 제가 태어났을 때 달이 어디에 있었는지까지 계산하게 됐습니다. 그렇게 만든 <a class="link" href={starArchiveUrl}>별도서관</a>을 열었어요.</p>
+    <p>카드 한 장을 뽑아 오늘의 운세를 보세요. 요즘 고민이 있다면 <a class="link" href={starArchiveUrl + '#oracle'}>별에게 편지</a>를 써 보셔도 좋아요. 카드 세 장을 고르면 답장이 와요.</p>
     </>}
     <h2><img src={url('images/about/laptop.svg')} width="32" height="32" alt="" />{t('주로 쓰는 기술','My tech stack')}</h2>
     <p><strong>{t('서버','Backend')}</strong></p>

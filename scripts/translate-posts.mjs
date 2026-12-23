@@ -7,7 +7,7 @@ import GithubSlugger from 'github-slugger'
 const korean = /[가-힣ㄱ-ㅎㅏ-ㅣ]/
 const sentences = new Intl.Segmenter('ko', { granularity: 'sentence' })
 const glossary = new Map([
-  ['리모리', 'Remory'], ['별도서관', 'Star Archive'], ['지구가 16개라면', 'What If There Were 16 Earths?'],
+  ['리모리', 'Remory'], ['별도서관', 'My Star Archive'], ['지구가 16개라면', 'What If There Were 16 Earths?'],
   ['암기장', 'flashcard'], ['망각곡선', 'forgetting curve'], ['간격 반복', 'spaced repetition'],
   ['AI 에이전트', 'AI agent'], ['챗봇', 'chatbot'], ['워크플로', 'workflow'], ['함수 호출', 'function calling']
 ])

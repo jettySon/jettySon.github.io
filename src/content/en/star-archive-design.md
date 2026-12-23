@@ -1,11 +1,11 @@
 ---
 title: "Planning the Star Archive, a site that reads the sky alongside tarot cards"
 seoTitle: "Planning an AI fortune-telling site that combines astrology and tarot"
-tags: [Star Archive, Planning, Astrology, Tarot, Algorithms]
+tags: [My Star Archive, Planning, Astrology, Tarot, Algorithms]
 summary: "I wanted a site that reads the sky at birth, the sky today and the cards I draw. My first questions were how much AI calls would cost and where to find sources for the readings."
 ---
 
-The Star Archive is a **personalized fortune-telling site** I’m working on. I wanted a place that could compare the positions of celestial bodies at my birth with their positions today and interpret them alongside tarot cards I’d picked myself.
+[My Star Archive](https://mystararchive.com/) is a **personalized fortune-telling site** that reads your birth chart alongside the tarot cards you draw. Here’s the scene I pictured when I first sketched out the idea.
 
 Imagine visiting the site to ask whether you might get back together with an ex. You enter your birth date, time and place, ask about a reunion and pick the cards you feel drawn to. You get a single reading that explains how the sky has changed since you were born, what the cards mean and what story the two might tell about your question.
 

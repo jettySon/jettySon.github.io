@@ -9,25 +9,25 @@ export const getStaticPaths = languagePaths
 const { t } = locale(Astro.params.lang)
 const projects = getProjects(Astro.params.lang)
 ---
-<Blog title={t('프로젝트', 'Projects')} active="projects/" description={t('CompareBySize, 별도서관, 리모리, 지구가 16개라면의 실제 화면과 기술 스택, 서비스 링크와 개발 과정을 소개합니다.', 'Explore CompareBySize, Star Archive, Remory and What If There Were 16 Earths? See screenshots, source code and the stories behind each project.')}>
+<Blog title={t('프로젝트', 'Projects')} active="projects/" description={t('CompareBySize, 별도서관, 리모리, 지구가 16개라면의 실제 화면과 기술 스택, 서비스 링크와 개발 과정을 소개합니다.', 'Explore CompareBySize, My Star Archive, Remory and What If There Were 16 Earths? See screenshots, source code and the stories behind each project.')}>
   <List mode="projects">
     <div class="projects">
       {projects.map((project) => {
-        const { name, icon, previewAlt, preparing, preview, primaryLink, summary, stack, links } = project
+        const { name, icon, previewAlt, preview, primaryLink, summary, stack, links } = project
         return (
           <section class="project">
             <a class="preview" href={primaryLink.href} aria-label={name + ' ' + primaryLink.label}>
               <img src={preview} width="860" height="516" alt={previewAlt} />
             </a>
             <div class="description">
-              <h2><ProjectSprite name={icon} />{name}{preparing && <span class="project-status">{t('준비 중','In dev')}</span>}</h2>
+              <h2><ProjectSprite name={icon} />{name}</h2>
               <p>{summary}</p>
               {'motivation' in project && <p class="motivation">{project.motivation}</p>}
               <ul class="stack" aria-label={name + t(' 기술 스택', ' tech stack')}>
                 {stack.map(tech => <li>{tech}</li>)}
               </ul>
               <div class="actions">
-                <a class="launch" class:list={{ demo: preparing }} href={primaryLink.href}>
+                <a class="launch" href={primaryLink.href}>
                   {primaryLink.label}
                   <span aria-hidden="true">{primaryLink.href.startsWith('https:') ? '↗' : '→'}</span>
                 </a>
@@ -100,7 +100,6 @@ const projects = getProjects(Astro.params.lang)
     cursor: pointer;
   }
   .launch {flex: 1; background: #7146ce; color: white; --key-base: #4c289a}
-  .launch.demo {background: #ffdc89; color: #432b4c; --key-base: #d69951}
   summary {background: var(--rail); list-style: none}
   summary::-webkit-details-marker {display: none}
   summary::after {content: ''; border: 4px solid transparent; border-top-color: currentColor; margin-top: 5px}

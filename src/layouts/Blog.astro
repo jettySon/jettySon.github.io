@@ -57,13 +57,11 @@ const {title,active='',description=t('SHUR 슈르의 기술 블로그. 직접 �
       </nav>
       <details class="project-shortcuts">
         <summary>{t('프로젝트 바로가기', 'Quick links')}</summary>
-        {projects.map(({ shortcut, preparing, icon, primaryLink }) => (
+        {projects.map(({ shortcut, icon, primaryLink }) => (
           <a href={primaryLink.href} title={primaryLink.label}>
             <ProjectSprite name={icon} />
             {shortcut}
-            {preparing
-              ? <span class="project-status">{t('준비 중', 'In dev')}</span>
-              : <span class="external" aria-hidden="true">↗</span>}
+            <span class="external" aria-hidden="true">↗</span>
           </a>
         ))}
       </details>

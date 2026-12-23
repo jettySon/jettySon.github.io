@@ -1,36 +1,39 @@
 import { locale, url } from './i18n'
 
+export const starArchiveUrl = 'https://mystararchive.com/'
+
 export interface ProjectLink {
   label: string
   href: string
 }
 
 export function getProjects(lang?: string) {
-  const { t, page } = locale(lang)
+  const { t } = locale(lang)
   const starArchive = {
-    name: t('별도서관', 'Star Archive'),
+    name: t('별도서관', 'My Star Archive'),
     startedAt: '2026-12-08',
-    shortcut: t('별도서관', 'Star Archive'),
-    preparing: true,
+    shortcut: t('별도서관', 'My Star Archive'),
     icon: 'book' as const,
-    previewAlt: t('별도서관의 별자리 책', 'A constellation book in the Star Archive'),
+    previewAlt: t('별도서관의 별자리 책', 'An open book of constellations from My Star Archive'),
     preview: url('images/archive-preview.webp'),
-    summary: t('출생 시점의 천체 위치와 타로 카드를 바탕으로 운세를 해석하는 웹 서비스입니다. 현재는 하늘 지도만 공개합니다.', 'A site that interprets tarot cards alongside celestial positions at birth. Only the sky map is public so far.'),
-    stack: ['React', 'TypeScript', 'Three.js', 'Java 21', 'Spring Boot', 'MySQL'],
-    primaryLink: { label: t('하늘 지도 열기', 'Open sky map'), href: page('lab/') },
+    summary: t(
+      '태어난 순간의 별자리와 직접 뽑은 타로 카드로 오늘의 운세, 신년 운세, 종합 운세를 볼 수 있습니다. 고민을 적고 카드 세 장을 뽑으면 편지로 답장을 받습니다.',
+      'Explore daily, yearly and in-depth readings based on your birth chart and the tarot cards you draw. You can also write a question and draw three cards to receive a letter in reply.',
+    ),
+    stack: ['React', 'TypeScript', 'Three.js', 'Node.js', 'Java 21', 'Spring Boot', 'MySQL'],
+    primaryLink: { label: t('별도서관 열기', 'Open My Star Archive'), href: starArchiveUrl },
     links: [
       { label: t('프런트엔드 코드', 'Frontend'), href: 'https://github.com/jettySon/the_star_archive_front' },
       { label: t('API 코드', 'API'), href: 'https://github.com/jettySon/the_star_archive_api' },
     ],
   }
 
-  // 공개 여부와 관계없이 프로젝트의 첫 커밋 날짜(YYYY-MM-DD) 기준으로 최신순 정렬
+  // 프로젝트의 첫 커밋 날짜(YYYY-MM-DD) 기준으로 최신순 정렬
   return [
     {
       name: 'CompareBySize',
       startedAt: '2026-12-23',
       shortcut: 'CompareBySize',
-      preparing: false,
       icon: 'tv' as const,
       previewAlt: t('65인치와 75인치 TV를 겹쳐 놓은 비교 화면', 'A 65-inch TV overlaid on a 75-inch TV'),
       preview: url('images/comparebysize.webp'),
@@ -48,7 +51,6 @@ export function getProjects(lang?: string) {
       name: t('리모리 (Remory)', 'Remory'),
       startedAt: '2026-11-11',
       shortcut: t('리모리', 'Remory'),
-      preparing: false,
       icon: 'cards' as const,
       previewAlt: t('리모리 오늘의 복습 화면', 'Today’s review in Remory'),
       preview: url('images/remory.webp'),
@@ -68,7 +70,6 @@ export function getProjects(lang?: string) {
       name: t('지구가 16개라면', 'What If There Were 16 Earths?'),
       startedAt: '2026-11-04',
       shortcut: t('지구가 16개라면', '16 Earths'),
-      preparing: false,
       icon: 'planet' as const,
       previewAlt: t('지구 주위에 MBTI 유형을 배치한 세계 탐색 화면', 'Explore the MBTI types arranged around Earth'),
       preview: url('images/worlds.webp'),
