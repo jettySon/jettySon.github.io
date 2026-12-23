@@ -71,7 +71,7 @@ export function getProjects(lang?: string) {
       startedAt: '2026-11-04',
       shortcut: t('지구가 16개라면', '16 Earths'),
       icon: 'planet' as const,
-      previewAlt: t('지구 주위에 MBTI 유형을 배치한 세계 탐색 화면', 'Explore the MBTI types arranged around Earth'),
+      previewAlt: t('윙크하는 지구와 저마다 다른 표정의 행성 네 개', 'A winking Earth surrounded by four planets with different expressions'),
       preview: url('images/worlds.webp'),
       summary: t('GPT로 만든 MBTI 유형별 이야기를 읽고, 같은 상황에서 두 유형이 어떻게 반응하는지 비교해 볼 수 있습니다.', 'Read GPT-generated stories for each MBTI type and compare how two types react to the same situation.'),
       motivation: t('릴스에서 INFP만 사는 세상을 보고, 제 MBTI로만 이루어진 세상도 궁금해 만들었습니다.', 'A Reel about a world of INFPs made me wonder what a world full of people like me would look like.'),

@@ -48,7 +48,7 @@ const coverDescriptions: Record<string, [string, string]> = {
   'remory-finish': ['복습을 마치고 날개를 펼친 리모리의 하얀 새', 'Remory’s white bird spreading its wings after a review'],
   'remory-review': ['복습한 카드의 기억 정도를 다시, 어려움, 보통, 쉬움 중에서 고르는 화면', 'A flashcard review with four ratings: Again, Hard, Good and Easy'],
   remory: ['오늘의 복습 시작 버튼과 최근 7일 학습 기록이 있는 리모리 홈', 'Remory home screen with a review button and seven days of study history'],
-  worlds: ['지구 주위를 도는 INTJ, ESTP, ESFP, ISTJ 성격 유형 아이콘', 'INTJ, ESTP, ESFP and ISTJ personality icons orbiting Earth']
+  worlds: ['윙크하는 지구와 저마다 다른 표정의 행성 네 개', 'A winking Earth surrounded by four planets with different expressions']
 }
 
 export function coverAlt(post: Post): string {
