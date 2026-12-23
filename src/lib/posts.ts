@@ -40,7 +40,7 @@ export const categoryName = (post: Post) => post.entry.collection === 'english' 
 export const coverUrl = (post: Post) => url('images/' + post.data.cover + '.webp')
 
 const coverDescriptions: Record<string, [string, string]> = {
-  'archive-preview': ['태양과 별자리 그림이 펼쳐진 천문학 책', 'An open astronomy book with drawings of the Sun and constellations'],
+  'archive-preview': ['손 위에 초승달 타로 카드가 떠 있는 별도서관 오늘의 운세 화면', 'The daily reading screen in My Star Archive, with a crescent moon tarot card floating above a hand'],
   'star-archive-harness': ['별자리 지도 위에 놓인 새싹 돋은 지팡이 카드 한 장과 체크 표시 세 개', 'A single tarot card depicting a sprouting wand beside three check marks on a star chart'],
   'google-adk-2': ['코드와 데이터베이스 등 세 가지 도구에 연결된 Google ADK 2.0 로봇', 'A Google ADK 2.0 robot connected to three tools, including code and a database'],
   'pickle-muse-dot': ['ChatGPT 로고와 Dot 글자 옆에 세 가지 할 일을 완료한 스마트폰 화면', 'ChatGPT Dot beside a phone showing three completed tasks'],

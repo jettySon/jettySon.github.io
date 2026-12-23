@@ -14,7 +14,7 @@ export function getProjects(lang?: string) {
     startedAt: '2026-12-08',
     shortcut: t('별도서관', 'My Star Archive'),
     icon: 'book' as const,
-    previewAlt: t('별도서관의 별자리 책', 'An open book of constellations from My Star Archive'),
+    previewAlt: t('손 위에 초승달 타로 카드가 떠 있는 별도서관 오늘의 운세 화면', 'The daily reading screen in My Star Archive, with a crescent moon tarot card floating above a hand'),
     preview: url('images/archive-preview.webp'),
     summary: t(
       '태어난 순간의 별자리와 직접 뽑은 타로 카드로 오늘의 운세, 신년 운세, 종합 운세를 볼 수 있습니다. 고민을 적고 카드 세 장을 뽑으면 편지로 답장을 받습니다.',
