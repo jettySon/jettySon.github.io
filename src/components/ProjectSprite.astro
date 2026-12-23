@@ -1,8 +1,13 @@
 ---
-interface Props { name: 'cards' | 'planet' | 'book' }
+interface Props { name: 'tv' | 'cards' | 'planet' | 'book' }
 const { name } = Astro.props
 ---
 <svg width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges" fill="#372657" aria-hidden="true">
+  {name === 'tv' && <>
+    <path d="M0 2h16v10H9v1h3v1H4v-1h3v-1H0z"/>
+    <path fill="#699aff" d="M1 3h14v8H1z"/>
+    <path fill="#d7f8ff" d="M2 5h10v5H2z"/>
+  </>}
   {name === 'cards' && <>
     <path d="M1 3h2V1h11v1h1v11h-2v2H1z"/>
     <path fill="#cc96f7" d="M4 2h10v10h-1V3H4z"/>

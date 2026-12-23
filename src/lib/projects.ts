@@ -27,6 +27,24 @@ export function getProjects(lang?: string) {
   // 공개 여부와 관계없이 프로젝트의 첫 커밋 날짜(YYYY-MM-DD) 기준으로 최신순 정렬
   return [
     {
+      name: 'CompareBySize',
+      startedAt: '2026-12-23',
+      shortcut: 'CompareBySize',
+      preparing: false,
+      icon: 'tv' as const,
+      previewAlt: t('65인치와 75인치 TV를 겹쳐 놓은 비교 화면', 'A 65-inch TV overlaid on a 75-inch TV'),
+      preview: url('images/comparebysize.webp'),
+      summary: t(
+        'TV 화면을 겹치거나 나란히 놓고 크기 차이를 비교할 수 있습니다. 거실 사진에 TV를 배치해 보고 비교 결과를 링크로 공유할 수 있습니다.',
+        'Compare TV sizes side by side or overlay the screens. Try each size in a photo of your living room and share the comparison with a link.',
+      ),
+      stack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'SVG'],
+      primaryLink: { label: t('TV 크기 비교하기', 'Compare TV sizes'), href: 'https://comparebysize.com/' },
+      links: [
+        { label: t('웹 코드', 'Web'), href: 'https://github.com/jettySon/comparebysize' },
+      ],
+    },
+    {
       name: t('리모리 (Remory)', 'Remory'),
       startedAt: '2026-11-11',
       shortcut: t('리모리', 'Remory'),
