@@ -1,13 +1,25 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import assert from 'node:assert/strict'
+import { parse } from 'parse5'
 import { pagesConfig } from '../src/lib/pages.mjs'
+
+function checkImages(node, page) {
+  if (node.tagName === 'img') {
+    const { src, alt } = Object.fromEntries(node.attrs.map(({ name, value }) => [name, value]))
+    assert.ok(alt?.trim(), page+' missing image description for '+src)
+  }
+  for (const child of node.childNodes ?? []) checkImages(child, page)
+}
 
 const {base}=pagesConfig(process.env.GITHUB_REPOSITORY)
 const pages=readdirSync('dist',{recursive:true}).filter(p=>p.endsWith('.html'))
+assert.ok(readFileSync('dist/favicon.ico').length > 0, 'Missing favicon')
 for(const route of ['','lab/','saved/','projects/','about/'].flatMap(path=>[path,'en/'+path])) assert.ok(pages.includes(route+'index.html'),route)
 assert.ok(pages.some(page=>page.startsWith('posts/')))
 for(const page of pages){
   const html=readFileSync('dist/'+page,'utf8')
+  checkImages(parse(html), page)
+  assert.ok(html.includes('rel="icon" href="'+base+'favicon.ico"'),page)
   assert.ok(html.includes(' · SHUR 슈르</title>'),page)
   assert.match(html,/<a\b[^>]*class="brand"[^>]*>[^]*?SHUR 슈르<small\b/,page)
   for(const [,href] of html.matchAll(/\b(?:href|src)=["']([/.#][^"']*)["']/g)){

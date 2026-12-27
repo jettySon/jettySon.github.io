@@ -154,10 +154,16 @@ aside {
   width: 176px;
   max-width: 100%;
 }
-.studio img {width: 100%; height: auto; transition: transform .15s steps(2)}
-[data-theme=dark] .studio .moon {filter: drop-shadow(0 0 9px #8874ff38)}
-.studio:is(:hover,:focus-visible) img {transform: translateY(-4px)}
-.mobile-profile {display: none}
+.studio::before, .brand::before {
+  content: "";
+  display: none;
+  aspect-ratio: 88 / 72;
+  background: var(--profile-day) center / contain no-repeat;
+}
+[data-theme=dark] :is(.studio, .brand)::before {background-image: var(--profile-night)}
+.studio::before {display: block; width: 100%; transition: transform .15s steps(2)}
+[data-theme=dark] .studio::before {filter: drop-shadow(0 0 9px #8874ff38)}
+.studio:is(:hover,:focus-visible)::before {transform: translateY(-4px)}
 .brand {
   align-self: center;
   text-align: center;
@@ -245,7 +251,7 @@ aside nav a[aria-current]::after {
     margin: 0;
     font-size: clamp(1.17rem, 4vw, 1.45rem);
   }
-  .mobile-profile {display: block}
+  .brand::before {display: block; flex: none; width: 44px}
   @media (max-width: 355px) {
     .brand {font-size: 1rem; gap: 4px}
   }

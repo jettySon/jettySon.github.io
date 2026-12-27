@@ -40,16 +40,12 @@ const {title,active='',description=t('SHUR 슈르의 기술 블로그. 직접 �
 <body>
   <a class="skip" href="#content">{t('본문으로 이동', 'Skip to content')}</a>
   <aside>
-    <div class="sidebar-menu">
-      <button class="studio" type="button" data-theme-switch aria-label={theme}>
-        <img class="sun" src={url('images/profile.svg')} width="176" height="144" alt="" />
-        <img class="moon" src={url('images/profile-night.svg')} width="176" height="144" alt="" />
-      </button>
+    <div class="sidebar-menu" style={{
+      '--profile-day': `url("${url('images/profile.svg')}")`,
+      '--profile-night': `url("${url('images/profile-night.svg')}")`
+    }}>
+      <button class="studio" type="button" data-theme-switch aria-label={theme}></button>
       <a class="brand" href={page()}>
-        <span class="mobile-profile">
-          <img class="sun" src={url('images/profile.svg')} width="44" height="36" alt="" />
-          <img class="moon" src={url('images/profile-night.svg')} width="44" height="36" alt="" />
-        </span>
         <span>SHUR 슈르<small>Full-stack Developer</small></span>
       </a>
       <nav aria-label={t('주 메뉴', 'Main menu')}>
