@@ -5,9 +5,9 @@ tags: [Google ADK, AI agents, Java, Gemini, Function calling, Workflows, Remory]
 summary: "Using a flashcard app, I explore how chatbots and agents differ, how function calling works and how to add branching and user approval with ADK 2.0 for Java."
 ---
 
-**Google ADK (Agent Development Kit)** is Google’s framework for building AI agents. It lets you connect tools to language models such as Gemini and design the order in which tasks run. ADK 2.0 for Java lets you combine model decisions and ordinary Java code in a single graph.
+**Google ADK (Agent Development Kit)** is Google’s framework for building AI agents. It lets you connect tools to language models such as Gemini and decide how tasks should run. With ADK 2.0 for Java, you can combine decisions made by a model with ordinary Java methods in a single graph.
 
-At first, I couldn’t picture where the model’s judgment ended and the Java code took over. So I imagined asking Remory, my flashcard app, for two things. One request was to **find** cards due for review. The other was to **change** their review dates. The conversations and code below are examples I put together to explore the design.
+At first, I wasn’t sure which decisions to leave to the model and which to handle in Java. So I imagined asking Remory, my flashcard app, for two things. One request was to **find** cards due for review. The other was to **change** their review dates. The conversations and code below are examples I put together to explore the design.
 
 **Contents**
 
@@ -29,15 +29,15 @@ If I ask “What’s spaced repetition?” in a Remory chat window, the model ca
 
 ## How tools and function calling work
 
-Suppose I send just that sentence to a large language model (LLM) like Gemini. It understands how many “three” is, but it has no way to see what cards I have.
+Suppose I send just that sentence to a large language model (LLM) like Gemini. It knows I want three cards. It has no way of knowing which ones are in my deck.
 
-Imagine I’ve written a function on the Remory server. It retrieves cards belonging to the signed-in user that are due today or overdue, starting with the earliest due date.
+Imagine a function on the Remory server that looks up the signed-in user’s cards. It returns cards due today or earlier, starting with the oldest due date.
 
 ```java
 List<Card> findDueCards(int limit)
 ```
 
-I register this function as a **tool** the AI can use. The model receives the name, description and expected arguments. Now the same request might produce a conversation like this simplified, fictional trace.
+I register this function as a **tool** the AI can use. The model receives the name, description and expected arguments. Here’s a simplified example of how the app and the model might handle my request.
 
 ```text
 Me → Model     Pick three cards due for review today.
@@ -49,7 +49,7 @@ Model → Me     You have two cards due today.
 
 I deliberately returned just two cards. Even if I asked for three, the model should stop at two if that’s all I have due. I’d hate to see it invent a plausible third card called “JIT compiler.”
 
-The second line confused me at first. We often say the model calls a function. What the model actually emits is **a request to run a particular function with particular arguments**. The app receives that request, runs the Java code and returns the result. I also left it to the server to determine whose deck to open from the login session.
+The second line confused me at first. We often say the model calls a function. What the model actually emits is **a request to run a particular function with particular arguments**. The app receives that request, runs the Java code and returns the result. In this design, the server uses the login session to decide whose deck to open.
 
 ### When do we need an agent?
 
@@ -57,13 +57,13 @@ Try asking “What’s garbage collection?” A general explanation doesn’t re
 
 Does the original request even need an agent? If Remory had a “Three cards for today” button, the app could query the server directly on every click. We already know which function to call.
 
-I’d like to try an agent when the same input box takes questions about concepts and questions that require looking up my records. Then I could let the model read the request and choose the right tool.
+An agent gets more interesting when I can ask both kinds of questions in the same chat. I’d like to see whether the model can tell when it needs my review history and choose the right tool to fetch it.
 
 ## The building blocks of Google ADK
 
 Implementing those four lines by hand means sending the model the tool list, checking its response for a function call, running the function and sending the result back. The model might ask for another tool after that.
 
-Google’s **Agent Development Kit** helps implement this loop. Reading the [ADK documentation on LLM agents](https://adk.dev/agents/llm-agents/) with Remory in mind, three settings stand out.
+Google’s **Agent Development Kit** helps implement this loop. When I read the [ADK documentation on LLM agents](https://adk.dev/agents/llm-agents/) with Remory in mind, three settings stood out.
 
 - **model** — Choose the model that interprets the request and picks the next action.
 - **instruction** — Set guidelines such as “When I ask about my cards, mention only cards returned by the lookup.”
@@ -73,7 +73,7 @@ That raised another question. What if someone goes beyond looking up cards and a
 
 ## ADK 2.0 graph workflows in Java
 
-The feature that caught my eye in Google’s December 16 announcement of [ADK 2.0 for Java](https://developers.googleblog.com/announcing-adk-for-java-20-graph-based-workflows-for-production-jvm-agents/) was **graph-based workflows**. Each task is a node. An arrow connecting two tasks is an edge. Both a Java method and an agent that uses a model can serve as nodes.
+The feature that caught my eye in Google’s December 16 announcement of [ADK 2.0 for Java](https://developers.googleblog.com/announcing-adk-for-java-20-graph-based-workflows-for-production-jvm-agents/) was **graph-based workflows**. Each task is a node. An arrow connecting two tasks is an edge. A node can be a Java method or an agent that uses a language model.
 
 I sketched out how changing a review date might work in Remory.
 
@@ -88,7 +88,7 @@ Classify request
 
 ### 1. Classify the request with ClassifierNode
 
-I adapted the customer support example from the announcement for a review app. The next two snippets illustrate the criteria and routes. I’ve left out the model setup and individual task implementations.
+I adapted the customer support example from the announcement for a flashcard app. The next two snippets illustrate the criteria and routes. I’ve left out the model setup and individual task implementations.
 
 ```java
 ClassifierNode classify = ClassifierNode.builder()
@@ -122,7 +122,7 @@ Workflow review = Workflow.builder()
     .build();
 ```
 
-`chain` sets the order for reading and classifying the request. `route` picks a destination based on the classification. Follow `change` and you’ll reach `previewChange`, a preview of the proposed change. **There’s no path to saving yet.**
+`chain` sets the order for reading and classifying the request. `route` picks a destination based on the classification. The `change` branch ends at `previewChange`, which shows the proposed dates. **So far, no branch can save a change.**
 
 ### 3. Get user approval before saving
 
@@ -130,7 +130,7 @@ Next, ADK’s `FunctionNodes.requestInput(...)` can pause execution and ask the 
 
 > Move the review date for both JVM and Garbage collection to December 19?
 
-The model’s classification of a change request and the user clicking Approve are separate values. I’d keep the save function off the model’s tool list and let the server update only the two cards shown in the preview once the user approves. If another card becomes due while we wait, its date should stay put.
+The model can classify a request as `change`. Only the user can approve it. I’d keep the save function out of the model’s tool list and have the server update the two cards in the preview only after the user clicks Approve. If a third card comes due while we wait, its date should stay the same.
 
 ## Three questions to test
 

@@ -1,13 +1,13 @@
 ---
-title: "Planning the Star Archive, a site that reads the sky alongside tarot cards"
+title: "Planning My Star Archive — Bringing birth charts and tarot cards into one reading"
 seoTitle: "Planning an AI fortune-telling site that combines astrology and tarot"
 tags: [My Star Archive, Planning, Astrology, Tarot, Algorithms]
-summary: "I wanted a site that reads the sky at birth, the sky today and the cards I draw. My first questions were how much AI calls would cost and where to find sources for the readings."
+summary: "I wanted to combine a birth chart, today’s planetary positions and a tarot spread in one reading. Before writing any code, I had two questions. What would each AI call cost, and where could I find reliable sources for the interpretations?"
 ---
 
 [My Star Archive](https://mystararchive.com/) is a **personalized fortune-telling site** that reads your birth chart alongside the tarot cards you draw. Here’s the scene I pictured when I first sketched out the idea.
 
-Imagine visiting the site to ask whether you might get back together with an ex. You enter your birth date, time and place, ask about a reunion and pick the cards you feel drawn to. You get a single reading that explains how the sky has changed since you were born, what the cards mean and what story the two might tell about your question.
+Suppose you’re wondering whether you and your ex might get back together. You enter your date, time and place of birth, ask your question and pick the cards you feel drawn to. You get a single reading that explains how the planets have moved since you were born, what the cards mean and how the two relate to your question.
 
 That was the site I pictured on November 30, 2026, before I even had a name for it.
 
@@ -19,7 +19,7 @@ I started that day with a question.
 
 I followed up by asking for real-time data on how the stars move. I also wanted to design the full deck in advance and let people draw their own cards.
 
-As I worked out the details, I split the sky into two moments. First came **the sky at the moment I was born**. In astrology, a map of the positions of the Sun, Moon and planets at birth is called a natal chart. Second came **the sky at the time of the reading**. I wanted to start by checking where the planets were moving through my natal chart.
+As I worked out the details, I realized I needed to compare **the sky at birth** with **the sky at the time of the reading**. In astrology, a map of the positions of the Sun, Moon and planets at birth is called a natal chart. I wanted to see where the planets were passing through that chart on the day of the reading.
 
 My first thought was to fetch live data. But a birth chart might need positions from decades ago, and a calendar of upcoming events would need future positions. So my first design included a way to calculate positions directly for any given date and time.
 
@@ -27,17 +27,17 @@ For tarot, I wanted a full deck of 78 cards. I imagined lavender and pale gold a
 
 ## What would a combined reading look like?
 
-Let’s return to the imaginary reunion question from that first conversation. We tried it with one planet and two cards.
+Take the question about getting back together with an ex. In that first conversation, I tried working through it with one planet and two cards.
 
 - **Venus retrograde** suggests revisiting past relationships and the feelings they stirred up.
-- **Six of Cups, upright**, suggests memories of time spent together and a longing for those days.
-- **Two of Swords, upright**, suggests hesitation and difficulty making a decision.
+- **The upright Six of Cups** brings back memories of time spent together and a longing for those days.
+- **The upright Two of Swords** suggests hesitation and difficulty making a decision.
 
 Venus and the Six of Cups both bring an old relationship to mind. If a similar theme comes up twice, should we take that as a sign that a reunion is likely?
 
 The Two of Swords changes the story. You might miss your time together and still hesitate to reach out. It’s a chance to ask yourself **whether missing those days means you want to start that relationship again today**.
 
-That was the job I had in mind for the interpretation engine. Look for themes shared by several clues, and keep the clues that pull in different directions in the reading too. I’d use repetition to decide which theme to focus on. It couldn’t tell me the odds of a reunion.
+I wanted the interpretation engine to pick out recurring themes while keeping details that pointed in a different direction. Here, the repetition tells me to start the reading with nostalgia. It tells me nothing about the odds of getting back together.
 
 ## My second question was about cost
 
@@ -51,9 +51,9 @@ That led to my third question. Could I build my own AI? I added, “I mean, buil
 
 Writing down what I needed for the reunion example gave me somewhere to start.
 
-“The Six of Cups represents memories” only gets us so far. For a question about reuniting, those might be memories of an ex. For a work question, they might be experiences with former colleagues. I decided to organize each card’s meanings by orientation and topic, then mark symbols that connected the planets and cards. The engine could select meanings that fit the question and look for points of agreement and tension.
+“The Six of Cups represents memories” only gets us so far. If you’re asking about getting back together, those might be memories of your ex. For a work question, they might be experiences with former colleagues. I decided to organize each card’s meanings by orientation and topic, then mark symbols that connected the planets and cards. The engine could select meanings that fit the question and look for points of agreement and tension.
 
-Next came the order of the story. In this example I’d start with longing, then move on to the reasons for hesitating. The first design combined prepared sentences and transitions in that order. I thought that could give us a basic reading without calling a paid external AI service.
+Next I had to decide how to tell the story. In this example I’d start with longing, then move on to the reasons for hesitating. The first design combined prepared sentences and transitions in that order. I thought that could give us a basic reading without calling a paid external AI service.
 
 ## Could I trust the material going into the engine?
 

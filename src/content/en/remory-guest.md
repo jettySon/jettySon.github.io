@@ -3,7 +3,7 @@ title: "What if I review one more card in another tab while signing in?"
 seoTitle: "Migrating guest data at login — localStorage races and duplicate requests"
 tags: [Remory, localStorage, Data migration, Concurrency]
 seriesName: "Remory"
-summary: "Once a guest’s decks and review history reach the server, when is it safe to clear the browser copy? I followed a duplicate request and a race between two tabs."
+summary: "When is it safe to delete a guest’s local review history after sign-in? A lost response and an extra review in another tab show why a successful import is only part of the answer."
 ---
 
 In Remory, you can create decks and review cards without an account. When you sign in, you might have study records in two places — the browser you’re using now and the account you used on a different device.
@@ -16,7 +16,7 @@ We sent ten records. The browser now holds eleven. That difference is why Remory
 
 ## You can leave your data on this device
 
-As a guest, your decks, cards and review history live in the browser’s `localStorage`. When you sign in, the server supplies your account data. If the browser has guest records, the sign-in screen offers two choices.
+When you study as a guest, Remory saves your decks, cards and review history in the browser’s `localStorage`. When you sign in, it loads your account data from the server. If the browser has guest records, the sign-in screen offers two choices.
 
 - **Keep on this device** — Send nothing to the account. Sign out and you’ll see the guest records again in that browser.
 - **Import into my account** — Merge the guest records with your existing account data.
@@ -27,11 +27,11 @@ On a shared computer, the records could belong to someone else. That’s why Rem
 
 ## Decks go into the database first
 
-A card belongs to a deck and a review record points to a card. On the server, `StudyService.importGuest` saves decks, then cards, then review records. Spring’s `@Transactional` wraps all three operations.
+A card belongs to a deck and a review record points to a card. On the server, `StudyService.importGuest` saves decks, then cards, then review records. I used Spring’s `@Transactional` to wrap all three operations in a single transaction.
 
 If the last review record points to a missing card, for instance, it violates a MySQL foreign key constraint. The transaction rolls back the decks and cards too. Otherwise, you might sign in next time and find an empty deck sitting there.
 
-The next review date we calculated in Part 2 travels with the card. If you studied on Monday and the card is due Thursday, signing up on Tuesday keeps it due Thursday. The three-day countdown doesn’t restart.
+The next review date we calculated in Part 2 comes along with the card. If you studied a card on Monday and it’s due on Thursday, it’s still due on Thursday even if you sign up on Tuesday.
 
 ## What if the save worked but the response never arrived?
 
@@ -47,9 +47,9 @@ It sets the existing row’s ID to its current value, leaving the record intact.
 
 This covers **retries with the same ID**. If you enter the same question separately on two devices and get two IDs, you’ll keep both cards. If you edit a card with the same ID in both places, the server copy wins during import, regardless of which edit was more recent.
 
-## The moment we clear the browser copy
+## When is it safe to clear the local copy?
 
-The server transaction ends at the database. The frontend still has to decide when to clear browser storage.
+The database transaction covers the writes on the server. The frontend still has to decide when to delete the guest records from the browser.
 
 After the import succeeds, Remory fetches the account’s study data again. Both requests have to finish before we clean up the guest records. Here’s the flow from `useStudyData.ts` with UI state and error handling left out.
 
@@ -67,9 +67,9 @@ if (preference === 'import' && local.changed) {
 }
 ```
 
-Back in our example, the ten records tab A sent differ from the eleven we just read. **Remory leaves all eleven records on the device**, saving us the trouble of isolating the new one. A message explains what happened. “Guest records changed in another tab, so we kept them on this device.”
+In tab A, Remory reads the guest data again. It finds eleven records, one more than it sent. **It keeps all eleven records on the device** and displays the message “Guest records changed in another tab, so we kept them on this device.”
 
-On the next import, the server recognizes the first ten IDs, skips them and saves the new record. Because the server handles duplicates, the browser can take its time clearing the originals.
+On the next import, the server recognizes the first ten IDs, skips them and saves the new record. That makes it safe for the browser to hold on to the originals until the next import.
 
 ## How to pause time in a test
 
@@ -77,6 +77,6 @@ It’s tricky to time a review in another tab just as someone signs in. In the f
 
 This test checks that someone who chose Keep on this device can still see the new record after signing out. Separate tests check that an import clears the original only after the server confirms success and that a failed import leaves it in place.
 
-There’s still a small window. The last read and the clear are separate operations. A write from another tab in between could still get lost. I’d like to reproduce that timing on the import path and look into storage that supports reading and clearing in a single transaction.
+There’s still a narrow window for a race condition. Reading the guest records one last time and clearing them are two separate operations. If another tab writes a record in between, that record could be lost. I’d like to reproduce that timing in an import test and explore storage options that let me read and clear the data in a single transaction.
 
-I started building Remory because I wanted an easier way to enter cards while studying for a certification. After a few days of reviewing a batch of cards, **when to see each one again** matters as much as the answer on the back. My goal here was to carry that schedule across sign-in.
+I started building Remory because I wanted an easier way to enter cards while studying for a certification exam. But after a few days of reviewing those cards, **when each one is due** matters as much as the answer on the back. I wanted that schedule to survive the switch from a guest session to an account.
