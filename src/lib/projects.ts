@@ -10,6 +10,7 @@ export interface ProjectLink {
 export function getProjects(lang?: string) {
   const { t } = locale(lang)
   const starArchive = {
+    story: 'star-archive-design',
     name: t('별도서관', 'My Star Archive'),
     startedAt: '2026-12-08',
     shortcut: t('별도서관', 'My Star Archive'),
@@ -32,6 +33,7 @@ export function getProjects(lang?: string) {
   return [
     {
       name: 'CompareBySize',
+      story: 'nextjs-vercel-ts2307',
       startedAt: '2026-12-23',
       shortcut: 'CompareBySize',
       icon: 'tv' as const,
@@ -49,6 +51,7 @@ export function getProjects(lang?: string) {
     },
     {
       name: t('리모리 (Remory)', 'Remory'),
+      story: 'remory-start',
       startedAt: '2026-11-11',
       shortcut: t('리모리', 'Remory'),
       icon: 'cards' as const,
@@ -68,6 +71,7 @@ export function getProjects(lang?: string) {
     },
     {
       name: t('지구가 16개라면', 'What If There Were 16 Earths?'),
+      story: 'mbti-world',
       startedAt: '2026-11-04',
       shortcut: t('지구가 16개라면', '16 Earths'),
       icon: 'planet' as const,

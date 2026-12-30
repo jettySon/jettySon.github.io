@@ -6,7 +6,7 @@ import List from '../../components/List.astro'
 import ProjectLinks from '../../components/ProjectLinks.astro'
 import { getProjects } from '../../lib/projects'
 export const getStaticPaths = languagePaths
-const { t } = locale(Astro.params.lang)
+const { t, page } = locale(Astro.params.lang)
 const projects = getProjects(Astro.params.lang)
 ---
 <Blog title={t('프로젝트', 'Projects')} active="projects/" description={t('CompareBySize, 별도서관, 리모리, 지구가 16개라면의 실제 화면과 기술 스택, 서비스 링크와 개발 과정을 소개합니다.', 'Explore CompareBySize, My Star Archive, Remory and What If There Were 16 Earths? See screenshots, source code and the stories behind each project.')}>
@@ -23,6 +23,7 @@ const projects = getProjects(Astro.params.lang)
               <h2><ProjectSprite name={icon} />{name}</h2>
               <p>{summary}</p>
               {'motivation' in project && <p class="motivation">{project.motivation}</p>}
+              <a class="link story" href={page('posts/' + project.story + '/')}>{t('개발기 읽기','Read the dev story')} <span aria-hidden="true">→</span></a>
               <ul class="stack" aria-label={name + t(' 기술 스택', ' tech stack')}>
                 {stack.map(tech => <li>{tech}</li>)}
               </ul>
@@ -49,6 +50,7 @@ const projects = getProjects(Astro.params.lang)
 </Blog>
 
 <style>
+  .story {align-self: flex-start; padding: 12px 0; font-size: .94rem}
   .projects {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

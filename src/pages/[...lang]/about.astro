@@ -72,10 +72,12 @@ const headingIcon = (name: string) => ({ '--icon': `url("${url('images/' + name 
     {en ? <>
       <p>I keep searching for the answer to “How did I solve this last time?” Next time, I’d like to find it here.</p>
       <p>I write about problems I ran into while building things and the changes I made after using them myself. I built this blog with Astro and TypeScript.</p>
+      <p>Curious about AI agents? I looked at <a href={page('posts/pickle-muse-dot/')}>what ChatGPT Dot can do for a trip in Korea</a> and wrote a <a href={page('posts/google-adk-2/')}>Java example of how an agent calls a tool</a>.</p>
       <p>Thanks for stopping by :)</p>
     </> : <>
     <p>‘이거 전에 어떻게 해결했더라?’ 하고 또 검색할 때가 있어요. 다음엔 제 블로그에서 찾으려고요. ㅎㅎ</p>
     <p>개발하면서 삽질했던 얘기랑 직접 만든 걸 쓰다가 불편해서 다시 고친 얘기를 주로 씁니다. 이 블로그도 Astro랑 TypeScript로 직접 만들었어요.</p>
+    <p>AI 에이전트가 궁금하다면 <a href={page('posts/pickle-muse-dot/')}>ChatGPT Dot에 전화와 KTX 예매를 어디까지 맡길 수 있는지</a>부터 읽어 보세요. 직접 만들어 보고 싶다면 <a href={page('posts/google-adk-2/')}>Google ADK로 도구를 호출하는 Java 예제</a>도 있어요.</p>
     <p>놀러 와 주셔서 감사합니다 :)</p>
     </>}
     <p><a class="link" href={page('projects/')}>{t('프로젝트 둘러보기','Browse projects')}</a> · <a class="link" href="https://github.com/jettySon">GitHub</a></p>

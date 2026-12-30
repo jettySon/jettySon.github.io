@@ -1,5 +1,10 @@
 # SHUR 슈르 · 기술 블로그
 
+[한국어 블로그](https://jettyson.github.io/) · [English blog](https://jettyson.github.io/en/)
+
+- [ChatGPT Dot에 국내 전화 대행과 KTX 예매를 어디까지 맡길 수 있을까?](https://jettyson.github.io/posts/pickle-muse-dot/) · [Read in English](https://jettyson.github.io/en/posts/pickle-muse-dot/)
+- [개발 경험 모아보기](https://jettyson.github.io/categories/development/) · [프로젝트 개발기 모아보기](https://jettyson.github.io/categories/projects/)
+
 Astro와 TypeScript로 글 목록과 개별 글을 정적 페이지로 생성합니다. 실험실에서 React로 드래그를 처리하고 Three.js로 별을 그립니다. 글은 Markdown 또는 MDX로 관리합니다.
 
 ## 시작하기

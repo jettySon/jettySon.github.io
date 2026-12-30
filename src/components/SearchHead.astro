@@ -24,7 +24,7 @@ const structured = post ? {
   datePublished:post.data.date.toISOString(), articleSection:categoryName(post),
   keywords:tags, position:post.data.series?.part
 } : isHome ? site : {
-  '@type':active === 'about/' ? 'ProfilePage' : active === 'projects/' ? 'CollectionPage' : 'WebPage',
+  '@type':active === 'about/' ? 'ProfilePage' : active === 'projects/' || active.startsWith('categories/') ? 'CollectionPage' : 'WebPage',
   name:title, description, url:canonical, isPartOf:site,
   mainEntity:active === 'about/' ? person : undefined
 }

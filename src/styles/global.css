@@ -28,7 +28,7 @@ i,svg,img{display:block}
 [data-suggest-english] .language{background:var(--rail);border-radius:8px;padding-inline:8px}
 .language:hover{text-decoration:underline;text-underline-offset:4px}
 .icon svg{width:1.38em;height:1.38em}
-.icon:hover,.tabs button:hover,.row:hover h2,.more a:hover{color:var(--purple)}
+.icon:hover,.tabs a:hover,.row:hover h2,.more a:hover{color:var(--purple)}
 .shell{margin-left:var(--side);padding:clamp(34px,4.8vh,64px) var(--gap) 64px;max-width:1310px;position:relative}
 @media(min-width:1920px){.shell{margin-left:calc((100vw + var(--side) - 1310px)/2)}}
 main:focus{outline:none}
@@ -42,9 +42,9 @@ h1:has(+ #search-panel){font-size:clamp(1.75rem,2.55vw,2.375rem);font-weight:750
 }
 #count{font:700 .68em system-ui,sans-serif;color:var(--number);letter-spacing:-.04em;margin-left:4px}
 .tabs{display:flex;align-items:center;gap:clamp(22px,2.75vw,46px);margin-top:clamp(22px,2.28vw,36px)}
-.tabs button{padding:0 0 1.1rem;position:relative;font-size:clamp(1.03rem,1.42vw,1.4rem);font-weight:560;white-space:nowrap}
-.tabs [aria-pressed=true]{color:var(--purple);font-weight:750}
-.tabs [aria-pressed=true]::after{content:"";position:absolute;bottom:-1px;inset-inline:-3px;background:var(--purple);height:3px;border-radius:2px}
+.tabs a{min-height:44px;padding:0 0 1.1rem;position:relative;font-size:clamp(1.03rem,1.42vw,1.4rem);font-weight:560;white-space:nowrap}
+.tabs [aria-current=page]{color:var(--purple);font-weight:750}
+.tabs [aria-current=page]::after{content:"";position:absolute;bottom:-1px;inset-inline:-3px;background:var(--purple);height:3px;border-radius:2px}
 #search-panel{margin:24px 0}
 #q{width:100%;border:1px solid var(--line);padding:.95rem 1rem;border-radius:10px;background:var(--rail);font-size:1.05rem}
 #list{border-top:1px solid var(--line)}
@@ -99,13 +99,13 @@ article p{color:var(--body);font-size:1.125rem;letter-spacing:-.02em;line-height
   .language{font-size:.8rem;gap:4px}
   .language svg{width:16px;height:16px}
   html:lang(en) .tabs{flex-wrap:wrap;gap:10px}
-  html:lang(en) .tabs button{font-size:clamp(.7rem,3.2vw,.94rem)}
+  html:lang(en) .tabs a{font-size:clamp(.7rem,3.2vw,.94rem)}
   html:lang(en) .meta{gap:6px;font-size:.84rem}
   .icon{font-size:1.05rem}
   .shell{padding-top:24px}
   h1{font-size:1.95rem}
   .tabs{justify-content:space-between;gap:4px;margin-top:24px}
-  .tabs button{font-size:clamp(.86rem,3.78vw,1rem);padding-bottom:14px}
+  .tabs a{font-size:clamp(.86rem,3.78vw,1rem);padding-bottom:14px}
   .row{display:flex;flex-direction:column-reverse;align-items:stretch;gap:16px;padding:24px 0}
   .art{border-radius:12px}
   .text{padding:0}
@@ -299,7 +299,7 @@ aside nav a[aria-current]::after {
 }
 :root[data-theme=dark] {--outline: #af96de; --shade: #503d78}
 .brand, aside nav a, .project-shortcuts, .visitor-counts,
-main > h1, main > h1:has(+ #search-panel), #count, .project-posts-title, .tabs button, .category {
+main > h1, main > h1:has(+ #search-panel), #count, .project-posts-title, .tabs a, .category {
   font-family: var(--pixel);
   letter-spacing: 0;
 }
@@ -328,7 +328,7 @@ aside nav {border-top-style: dashed}
   .language svg{display:none}
   .brand{font-size:clamp(.9rem,4.3vw,1.1rem)}
   aside nav a {font-size: clamp(.69rem,3.3vw,.875rem)}
-  .tabs button {font-size: clamp(.72rem,3.45vw,.88rem)}
+  .tabs a {font-size: clamp(.72rem,3.45vw,.88rem)}
 }
 
 /* Article tables */

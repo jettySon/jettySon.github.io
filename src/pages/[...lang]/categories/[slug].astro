@@ -1,0 +1,30 @@
+---
+import Blog from '../../../layouts/Blog.astro'
+import List from '../../../components/List.astro'
+import { categories, categoryPaths, languagePaths, locale, type Category } from '../../../lib/i18n'
+import { getPosts } from '../../../lib/posts'
+
+export async function getStaticPaths() {
+  const paths = []
+  for (const { params } of languagePaths()) {
+    const posts = await getPosts(params.lang === 'en')
+    for (const category of new Set(posts.map(post => post.data.category))) {
+      paths.push({ params: { ...params, slug: categoryPaths[category].split('/')[1] }, props: { category } })
+    }
+  }
+  return paths
+}
+
+interface Props { category: Category }
+const { category } = Astro.props
+const { t } = locale(Astro.params.lang)
+const descriptions = {
+  '개발 경험': t('AI 에이전트로 할 수 있는 일부터 Next.js 배포 오류를 재현하고 해결한 과정까지 정리했습니다.', 'Explore AI agents in practice and follow the steps behind debugging a Next.js deployment.'),
+  '프로젝트': t('리모리, 별도서관, 지구가 16개라면을 기획하고 직접 만들면서 내린 설계 결정을 기록했습니다.', 'Read the design decisions behind Remory, My Star Archive and What If There Were 16 Earths?'),
+  '인터랙션': t('화면을 조작하는 방법과 피드백을 실험한 기록입니다.', 'Experiments with interface controls and visual feedback.'),
+  '회고': t('개발을 마친 뒤 돌아본 선택과 다음에 바꿀 점을 기록했습니다.', 'Reflections on what worked and what I would change next time.'),
+}
+---
+<Blog title={t(category + ' 글 모음', categories[category] + ' posts')} active={categoryPaths[category]} description={descriptions[category]}>
+  <List category={category} />
+</Blog>

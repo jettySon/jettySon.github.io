@@ -90,6 +90,37 @@ for(const page of pages){
   posts[lang].push(canonical)
 }
 for (const [lang, urls] of Object.entries(posts)) {
+  const prefix = lang === 'en' ? 'en/' : ''
+  const routeLinks = (path, group) => {
+    const html = readFileSync('dist/'+path+'index.html','utf8')
+    const hrefs = []
+    function collect(node, inside = false) {
+      const attrs = Object.fromEntries((node.attrs ?? []).map(a=>[a.name,a.value]))
+      const active = inside || attrs.class?.split(' ').includes(group) || attrs.id === group
+      if (active && node.tagName === 'a') {
+        assert.ok(!attrs.rel?.includes('nofollow'),path)
+        hrefs.push(attrs.href)
+      }
+      for (const child of node.childNodes ?? []) collect(child,active)
+    }
+    collect(parse(html))
+    return hrefs
+  }
+  const categories = routeLinks(prefix,'tabs').filter(href=>href!==base+prefix)
+  assert.ok(categories.length,lang+' missing category links')
+  const ordered = routeLinks(prefix,'list').filter(href=>href.startsWith(base+prefix+'posts/'))
+  const listed = categories.flatMap(href=>{
+    assert.ok(href.startsWith(base+prefix+'categories/'),href)
+    const entries = routeLinks(href.slice(base.length),'list').filter(path=>path.startsWith(base+prefix+'posts/'))
+    assert.ok(entries.length,href+' empty category')
+    for (const entry of entries) assert.ok(routeLinks(entry.slice(base.length),'crumb').includes(href),entry+' missing category breadcrumb')
+    return entries
+  })
+  assert.deepEqual(listed.sort(),urls.map(url=>new URL(url).pathname).sort(),lang+' category coverage')
+  ordered.forEach((href,i)=>{
+    const neighbors = [ordered[i-1],ordered[i+1]].filter(Boolean)
+    assert.deepEqual(routeLinks(href.slice(base.length),'adjacent'),neighbors,href+' chronological links')
+  })
   const rss = readFileSync(lang === 'en' ? 'dist/en/rss.xml' : 'dist/rss.xml','utf8')
   const guids = [...rss.matchAll(/<guid>([^<]+)<\/guid>/g)].map(m=>m[1])
   assert.ok(rss.includes('<language>'+lang+'</language>'))

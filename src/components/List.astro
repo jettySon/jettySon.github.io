@@ -1,14 +1,17 @@
 ---
-import { locale, categories } from '../lib/i18n'
+import { locale, categories, categoryPaths, type Category } from '../lib/i18n'
 import { getPosts, coverUrl, coverAlt, postTags, postUrl, categoryName } from '../lib/posts'
 import Meta from './Meta.astro'
 import PostViews from './PostViews.astro'
-interface Props { mode?: 'all' | 'projects' | 'saved' }
-const { mode = 'all' } = Astro.props
+interface Props { mode?: 'all' | 'projects' | 'saved'; category?: Category }
+const { mode = 'all', category } = Astro.props
 const { en, t, page } = locale(Astro.params.lang)
-const title = {all:t('전체 글','All posts'), projects:t('프로젝트','Projects'),saved:t('저장한 글','Saved posts')}[mode]
-const items = (await getPosts(en)).filter(p => mode !== 'projects' || p.data.category === '프로젝트')
-const tabs = Object.entries(categories)
+const title = category ? t(category, categories[category]+' posts') :
+  {all:t('전체 글','All posts'), projects:t('프로젝트','Projects'),saved:t('저장한 글','Saved posts')}[mode]
+const posts = await getPosts(en)
+const selected = mode === 'projects' ? '프로젝트' : category
+const items = selected ? posts.filter(p => p.data.category === selected) : posts
+const tabs = (Object.keys(categoryPaths) as Category[]).filter(key => posts.some(p => p.data.category === key))
 ---
 <h1>{title} {mode !== 'projects' && <span id="count" aria-live="polite">{mode === 'saved' ? '' : items.length}</span>}</h1>
 {mode === 'projects' && <>
@@ -17,9 +20,10 @@ const tabs = Object.entries(categories)
 </>}
 {mode==='all' && <>
   <div id="search-panel" hidden><input type="search" id="q" aria-label={t('검색어','Search terms')} placeholder={t('제목, 본문, 카테고리 검색','Search titles, posts and categories')} autocomplete="off" /></div>
-  <div class="tabs" role="group" aria-label={t('카테고리','Categories')}>
-    {tabs.map(([tab,label],i) => <button data-category={tab} aria-pressed={i===0}>{t(tab,label)}</button>)}
-  </div>
+  <nav class="tabs" aria-label={t('카테고리','Categories')}>
+    <a href={page()} aria-current={!category ? 'page' : undefined}>{t('전체',categories['전체'])}</a>
+    {tabs.map(tab => <a href={page(categoryPaths[tab])} aria-current={tab === category ? 'page' : undefined}>{t(tab,categories[tab])}</a>)}
+  </nav>
 </>}
 <div id="list" data-mode={mode}>
   {items.map((post,i) => (
@@ -53,26 +57,23 @@ const tabs = Object.entries(categories)
     content?.querySelector('[data-post-views]')?.remove()
     return { row, searchText: `${content?.textContent ?? ''} ${row.dataset.tags} ${row.dataset.body ?? ''}` }
   })
-  const tabs = document.querySelectorAll<HTMLButtonElement>('.tabs button')
+  const tabs = document.querySelectorAll<HTMLAnchorElement>('.tabs a')
   const input = document.querySelector<HTMLInputElement>('#q')
   const panel = document.querySelector<HTMLElement>('#search-panel')
   const search = document.querySelector<HTMLAnchorElement>('#toggle-search')!
-  let category = '전체'
   function update(){
     const saved = readSaved()
     let total = 0
     for(const { row, searchText } of rows) {
       row.hidden = (list.dataset.mode==='saved' && !saved.has(row.dataset.id!)) ||
-        !matches(row.dataset.category, category, searchText, input?.value || '')
+        !matches(row.dataset.category, '전체', searchText, input?.value || '')
       if (!row.hidden) total++
     }
     document.getElementById('count')!.textContent = String(total)
     document.querySelector<HTMLElement>('.empty')!.hidden = total > 0
-  }
-  for (const tab of tabs) tab.onclick = () => {
-    category = tab.dataset.category!
-    for(const other of tabs) other.setAttribute('aria-pressed',String(tab===other))
-    update()
+    for (const tab of tabs) {
+      tab.search = input?.value ? '?' + new URLSearchParams({ search: input.value }) : ''
+    }
   }
   if (panel && input) {
     const show = (open: boolean) => {
