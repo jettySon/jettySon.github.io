@@ -14,9 +14,12 @@ export async function getStaticPaths() {
       const series = post.data.series ? posts
         .filter(item => item.data.series?.name === post.data.series?.name)
         .sort((a, b) => a.data.series!.part - b.data.series!.part) : []
+      const newer = posts[i - 1]
+      const older = posts[i + 1]
+      const related = relatedPosts(post, posts.filter(item => item !== newer && item !== older))
       paths.push({
         params: { ...params, id: post.id },
-        props: { post, series, related: relatedPosts(post, posts), newer: posts[i - 1], older: posts[i + 1] }
+        props: { post, series, related, newer, older }
       })
     }
   }
@@ -54,7 +57,7 @@ const { Content } = await render(post.entry)
         ))}
       </nav>
     )}
-    {related.length > 0 && <nav class="series" aria-label={t('관련 글','Related posts')}>
+    {related.length > 0 && <nav class="series related" aria-label={t('관련 글','Related posts')}>
       <strong>{t('관련 글','Related posts')}</strong>
       {related.map(item => <a href={postUrl(item)}>{item.data.title}</a>)}
     </nav>}

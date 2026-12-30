@@ -120,6 +120,8 @@ for (const [lang, urls] of Object.entries(posts)) {
   ordered.forEach((href,i)=>{
     const neighbors = [ordered[i-1],ordered[i+1]].filter(Boolean)
     assert.deepEqual(routeLinks(href.slice(base.length),'adjacent'),neighbors,href+' chronological links')
+    const related = routeLinks(href.slice(base.length),'related')
+    assert.ok(related.every(link=>!neighbors.includes(link)),href+' repeats neighboring posts in related links')
   })
   const rss = readFileSync(lang === 'en' ? 'dist/en/rss.xml' : 'dist/rss.xml','utf8')
   const guids = [...rss.matchAll(/<guid>([^<]+)<\/guid>/g)].map(m=>m[1])
